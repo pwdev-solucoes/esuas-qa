@@ -18,6 +18,13 @@ Skills disponíveis neste repositório standalone de QA, cobrindo o ciclo de evi
 4. **playwright-cli** — Automação de browser Playwright para testes E2E, auditoria e debug interativo.
    - Path: `./.claude/skills/playwright-cli/SKILL.md`
 
+5. **hml-acceptance-test** — Testa uma HU no HML (specs em `e2e/tests/staging/`) com subagentes baratos e gera o relatório HTML padrão.
+   - Path: `./.claude/skills/hml-acceptance-test/SKILL.md`
+   - Também cobre o **relatório de pendências em formato claro** (itens com "do que se trata", "como reproduzir", pergunta A/B para o P.O., prints com contexto, PDF): `./.claude/skills/hml-acceptance-test/references/relatorio-pendencias.md`.
+   - Leitura de e-mail no HML (caixa descartável Mail.tm/Mail.gw, convite, recuperação de senha): `./.claude/skills/hml-acceptance-test/references/email-hml.md`.
+   - Agentes (todos haiku, em paralelo, exceto o spec-writer): `hml-code-reader`, `hml-executor`, `hml-image-reviewer`, `hml-report-writer`, `hml-spec-writer` em `./.claude/agents/`.
+   - Agentes: `./.claude/agents/hml-spec-writer.md`, `hml-executor.md`, `hml-report-writer.md`
+
 ## Dependências externas (não incluídas neste repo)
 
 - **Plugin `pwdev-glpi:glpi`** — fornece as tools MCP para `glpi-evidence-validation` (get_ticket, upload_document, link_document, request_ticket_validation, search_users).

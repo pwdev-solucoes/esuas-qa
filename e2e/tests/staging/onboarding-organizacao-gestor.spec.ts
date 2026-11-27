@@ -77,7 +77,7 @@ test.describe('Staging — onboarding de organização e gestor', () => {
     const managerName = `${prefix} Gestor Teste ${stamp}`;
     const cpf = generateCpf();
     const cnpj = generateCnpj();
-    const password = process.env.STG_MANAGER_PASSWORD ?? `Senha@E2E#${String(stamp).slice(-6)}`;
+    const password = process.env.STG_MANAGER_PASSWORD ?? managerInbox.address;
 
     let userUuid = '';
 

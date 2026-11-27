@@ -98,6 +98,8 @@ export default defineConfig({
       timeout: 300_000,
       use: {
         ...devices['Desktop Chrome'],
+        // 1920x1080: o drawer "Editar parâmetros" sai cortado em 1280x720 nos prints.
+        viewport: { width: 1920, height: 1080 },
         baseURL: process.env.STG_ADMIN_URL,
         storageState: undefined,
         trace: 'retain-on-failure',

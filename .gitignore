@@ -44,3 +44,12 @@ logs/
 # Cloned repositories (setup.sh creates these locally, not versioned)
 repos/
 qa-results/
+
+# Relatórios de teste de aceite no HML (HTML, prints, JSON de resultado) — gerados, não versionados
+docs/relatorios/
+e2e/test-results*/
+e2e/playwright-report/
+e2e/reports/
+
+__pycache__/
+*.pyc

@@ -309,6 +309,18 @@ Este repositório `qa/` inclui um conjunto completo de skills para o ciclo de ev
 
 Ver `./.claude/SKILLS.md` para o índice completo das skills deste repositório e seu fluxo de relacionamento.
 
+## Teste de aceite de HU no HML
+
+Para testar uma HU no HML e gerar o relatório padrão, use a skill **`hml-acceptance-test`**
+(`./.claude/skills/hml-acceptance-test/SKILL.md`): o usuário cola o chamado GLPI e a skill orquestra
+subagentes baratos em `./.claude/agents/` — `hml-spec-writer` (sonnet), `hml-executor` e `hml-report-writer` (haiku).
+
+- Specs: `e2e/tests/staging/hu<n>-*.spec.ts` (versionadas). Rodar: `cd e2e && npx playwright test --project=staging <spec>`.
+- Credenciais: `.env.staging` (modelo `.env.staging.example`), nunca em relatório.
+- Relatório: `python3 scripts/gerar-relatorio-hml.py docs/relatorios/dados/HU-<n>.json`.
+- **`docs/relatorios/` e `e2e/test-results*/` estão no `.gitignore`**: relatórios, prints e resultados não vão para o git.
+- Padrão do relatório: RESUMO → RESULTADO (tabela CA) → PONTO PARA O P.O. → PASSO A PASSO → OBSERVAÇÕES.
+
 ## Comandos úteis
 
 ```bash
