@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../fixtures/auth';
 import { CLIENT_BASE_URL, loginAsTenantUser, TENANT_UUID } from '../../fixtures/tenant-auth';
 import { dismissPlatformUpdates } from '../../helpers/platform-updates';
@@ -39,9 +39,14 @@ const REASON = 'Já existe benefício nacional equivalente';
 test.use({ viewport: { width: 1440, height: 900 } });
 test.describe.configure({ mode: 'serial' });
 
-async function shot(page: Page, name: string): Promise<void> {
+/**
+ * O layout do admin rola num contêiner interno (o `fullPage` não o expande): com `focus`, rola até a parte da tela que
+ * prova o CA antes do print.
+ */
+async function shot(page: Page, name: string, focus?: Locator): Promise<void> {
   if (process.env.CAPTURE_EVIDENCE !== '1') return;
   await fs.promises.mkdir(SHOTS, { recursive: true });
+  if (focus) await focus.scrollIntoViewIfNeeded();
   await page.waitForTimeout(700);
   await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true });
 }
@@ -107,7 +112,7 @@ test.describe('HU #11728 — análise da solicitação de benefício municipal (
       .locator('[data-testid^="benefit-request-section-"], [data-testid="benefit-request-similar"]')
       .locator('input, textarea, select, [contenteditable="true"]');
     await expect(editable).toHaveCount(0);
-    await shot(page, 'CA05-detalhe-somente-leitura');
+    await shot(page, 'CA05-detalhe-somente-leitura', page.getByTestId('benefit-request-section-competency'));
   });
 
   test('CA06 — solicitação já aprovada não tem Aprovar nem Recusar', async ({ page }) => {
@@ -121,7 +126,7 @@ test.describe('HU #11728 — análise da solicitação de benefício municipal (
   test('CA08 — "Tarifa Social" mostra o nacional de nome parecido', async ({ page }) => {
     await openRequest(page, TARIFA);
     await expect(page.getByTestId('benefit-request-similar')).toContainText('Tarifa Social de Energia Elétrica', { timeout: 10_000 });
-    await shot(page, 'CA08-nome-parecido-nacional');
+    await shot(page, 'CA08-nome-parecido-nacional', page.getByTestId('benefit-request-similar'));
   });
 
   test('CA07 — o município cancela durante a análise; aprovar é recusado e as ações somem', async ({ page, browser }) => {
@@ -171,7 +176,7 @@ test.describe('HU #11728 — análise da solicitação de benefício municipal (
     await expect(page.locator('main')).toContainText('01/01/2027');
     await expect(page.locator('main')).not.toContainText(/concess|prontuário/i);
     await expect(page.locator('a[href*="/families"], a[href*="prontuario"]')).toHaveCount(0);
-    await shot(page, 'CA09-detalhe-competencias-sem-familia');
+    await shot(page, 'CA09-detalhe-competencias-sem-familia', page.locator('main').getByText('01/01/2027').first());
   });
 
   test.describe('Operacional Global', () => {
