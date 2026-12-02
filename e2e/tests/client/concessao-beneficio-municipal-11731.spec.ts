@@ -125,7 +125,7 @@ async function grant(uuid: string): Promise<void> {
 }
 
 /** #11729 — chamada direta à API do client (mesma sessão do Master), para provar a recusa no servidor. */
-async function api(method: "GET" | "POST" | "DELETE", url: string, data?: unknown) {
+async function api(method: "GET" | "POST" | "PUT" | "DELETE", url: string, data?: unknown) {
   const cookies = await page.context().cookies();
   const xsrf = decodeURIComponent(cookies.find((c) => c.name === "XSRF-TOKEN")?.value ?? "");
   return page.context().request.fetch(`${API_BASE}/api/client${url}`, {
@@ -329,6 +329,14 @@ test.describe("HU #11731 — solicitação, desfecho e concessão de benefício 
     await expect(tid(`benefit-request-grant-situation-${uuid}`)).toHaveText(/Encerrada por término/);
     // D08: a renovação retroativa (data dentro da vigência) continua possível na concessão encerrada por término,
     // então o "Renovar" não some aqui (diferente do CA10).
+    // HU #11731 (achado corrigido) — já encerrada por término: "Encerrar" não é oferecido e a API recusa.
+    await expect(tid(`benefit-request-action-close-${uuid}`)).toHaveCount(0);
+    const close = await api("POST", `/families/${id(1)}/benefit-requests/${uuid}/close`, {
+      ended_on: iso(addDays(today(), -1)),
+      end_reason: "moved_out",
+    });
+    expect(close.status(), "encerrar concessão encerrada por término").toBe(422);
+    expect(((await close.json()) as { error_code?: string }).error_code).toBe("benefit_grant_already_ended");
     await tid(`benefit-request-${uuid}`).scrollIntoViewIfNeeded();
     await shot("CA11-por-termino");
   });
@@ -401,5 +409,33 @@ test.describe("HU #11731 — solicitação, desfecho e concessão de benefício 
     await expect(page.getByTestId("benefit-competency-status").first()).toHaveText("Encerrada");
     await expect(card).toContainText(br(addDays(today(), -1)));
     await shot("11729-CA06-encerrada");
+  });
+  // RN17 — a correção da concessão entra na "Auditoria da organização" como "Correção", com antes → depois.
+  test("RN17 — correção da concessão aparece na auditoria como Correção, com antes e depois", async () => {
+    const uuid = id(104);
+    const url = `/families/${id(1)}/benefit-requests/${uuid}`;
+    const current = await api("GET", url);
+    expect(current.status()).toBe(200);
+    const grantedOn = ((await current.json()) as { data: { granted_on: string } }).data.granted_on;
+    const [y, m, d] = grantedOn.split("-").map(Number);
+    const before = new Date(y, m - 1, d);
+    const after = addDays(before, 1);
+    const put = await api("PUT", url, { granted_on: iso(after) });
+    expect(put.status(), "corrigir a data da concessão").toBe(200);
+
+    await page.goto("/app/auditoria");
+    await dismissPlatformUpdates(page);
+    await expect(page.getByTestId("tenant-audit-table")).toBeVisible({ timeout: 20_000 });
+    await page.getByRole("combobox", { name: "Tipo de ação" }).click();
+    await page.getByRole("option", { name: "Correção", exact: true }).click();
+    await page.getByTestId("tenant-audit-apply").click();
+    await expect(page.getByTestId("tenant-audit-row").first()).toContainText("Correção", { timeout: 15_000 });
+    await page.waitForTimeout(1500);
+    await page.getByTestId("tenant-audit-row").first().getByTestId("tenant-audit-view-detail").click();
+    const detail = page.getByTestId("tenant-audit-detail");
+    await expect(detail).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("tenant-audit-detail-event")).toContainText("Correção");
+    await expect(detail.getByTestId("audit-value-changes")).toContainText(`${br(before)} → ${br(after)}`);
+    await shot("RN17-auditoria-correcao");
   });
 });
