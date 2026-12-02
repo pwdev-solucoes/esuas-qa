@@ -1,0 +1,643 @@
+{
+  "schema_version": 1,
+  "id": "E2E-068",
+  "title": "Solicitação de benefício municipal: Operador com o add-on solicita auxílio-moradia, vedados ausentes e aviso de nome parecido, Operador sem o add-on só consulta",
+  "description": "HU #11727: o Operador com 'Gestão de benefícios municipais' solicita pelo catálogo um auxílio-moradia 6+6 que fica aguardando análise (CA01/CA02); na natureza 'Concedido pelo município' os critérios vedados não aparecem, o envio sem tipo do instrumento é recusado e o nome 'BPC' mostra o aviso sem bloquear (CA06, CA07, CA09); o Operador sem o add-on consulta o catálogo sem botão nem menu (CA03). Massa do E2EBenefitRequests11727Seeder (reaplicar antes de cada rodada); nenhum dado pessoal.",
+  "feature_slug": "11727-solicitar-04-evidencias",
+  "ac_refs": [
+    "AC-002"
+  ],
+  "priority": "P1",
+  "tags": [
+    "client",
+    "beneficios",
+    "solicitacoes-beneficio"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "users": [
+      {
+        "role": "benefit_manager",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_BENEFIT_MANAGER_CPF",
+          "password": "E2E_CLIENT_BENEFIT_MANAGER_PASSWORD"
+        }
+      },
+      {
+        "role": "operador",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_OPERADOR_CPF",
+          "password": "E2E_CLIENT_OPERADOR_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "Massa do E2EBenefitRequests11727Seeder: Operador …301 com o add-on benefit_manager e profissional ativo; Operador padrão sem o add-on",
+      "Massa do E2ENationalBenefits11726Seeder: 'BPC — Benefício de Prestação Continuada' nacional aprovado",
+      "O happy_path cria 'Auxílio-moradia E2E 11727'; reaplicar o seeder (purga 'E2E 11727') antes da próxima rodada"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Auxílio-moradia 6+6 solicitado pelo catálogo fica aguardando análise (CA01, CA02)",
+      "as_user": "benefit_manager",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_BENEFIT_MANAGER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_BENEFIT_MANAGER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/beneficios"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "benefit-catalog-request-button"
+          }
+        },
+        {
+          "action": "wait",
+          "value": "/app/cadastros/beneficios/solicitacoes/nova"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "benefit-name"
+          },
+          "value": "Auxílio-moradia E2E 11727"
+        },
+        {
+          "action": "check",
+          "target": {
+            "by": "testid",
+            "value": "benefit-nature-granted_by_municipality"
+          }
+        },
+        {
+          "action": "check",
+          "target": {
+            "by": "testid",
+            "value": "benefit-recipient-family"
+          }
+        },
+        {
+          "action": "select",
+          "target": {
+            "by": "testid",
+            "value": "benefit-eventual-type"
+          },
+          "value": "Aluguel social ou pagamento de aluguel"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"competency-form\"] div:has(> label:has-text(\"Início da vigência\")) > button"
+          },
+          "note": "abre o calendário do início da vigência (o DatePicker não repassa o data-testid ao botão)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-slot=\"calendar\"] > div:first-child button:nth-of-type(2)"
+          },
+          "note": "próximo mês (jan/2027)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-reka-calendar-cell-trigger][data-value=\"2027-01-01\"]"
+          }
+        },
+        {
+          "action": "select",
+          "target": {
+            "by": "testid",
+            "value": "competency-provision-form"
+          },
+          "value": "cash"
+        },
+        {
+          "action": "select",
+          "target": {
+            "by": "testid",
+            "value": "competency-amount-mode"
+          },
+          "value": "fixed"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "competency-amount"
+          },
+          "value": "600"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "competency-max-service-days"
+          },
+          "value": "30"
+        },
+        {
+          "action": "select",
+          "target": {
+            "by": "testid",
+            "value": "competency-duration-type"
+          },
+          "value": "months"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "competency-duration-months"
+          },
+          "value": "6"
+        },
+        {
+          "action": "check",
+          "target": {
+            "by": "testid",
+            "value": "competency-allows-renewal"
+          }
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "competency-max-renewals"
+          },
+          "value": "1"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "competency-renewal-months"
+          },
+          "value": "6"
+        },
+        {
+          "action": "select",
+          "target": {
+            "by": "testid",
+            "value": "criterion-select-0-0"
+          },
+          "value": "resides_in_municipality"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-submit"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-title"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/beneficios/solicitacoes"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-row\"]:has-text(\"Auxílio-moradia E2E 11727\")"
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-row\"]:has-text(\"Auxílio-moradia E2E 11727\")"
+          }
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-row\"]:has-text(\"Auxílio-moradia E2E 11727\") [data-testid=\"benefit-request-status\"]"
+          },
+          "value": "Aguardando análise"
+        }
+      ]
+    },
+    {
+      "name": "validation_error",
+      "title": "Concedido pelo município: vedados ausentes, sem tipo do instrumento recusado, 'BPC' avisa sem bloquear (CA06, CA07, CA09) — formulário completo exceto o tipo do instrumento",
+      "as_user": "benefit_manager",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_BENEFIT_MANAGER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_BENEFIT_MANAGER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/beneficios/solicitacoes/nova"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "check",
+          "target": {
+            "by": "testid",
+            "value": "benefit-nature-granted_by_municipality"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "criterion-select-0-0"
+          }
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "benefit-name"
+          },
+          "value": "BPC"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "similar-name-alert"
+          },
+          "timeout_ms": 10000
+        },
+        {
+          "action": "check",
+          "target": {
+            "by": "testid",
+            "value": "benefit-recipient-family"
+          },
+          "note": "HU #11727: preenche todo o resto e omite só o tipo do instrumento, para o erro vir da API (422)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"competency-form\"] div:has(> label:has-text(\"Início da vigência\")) > button"
+          },
+          "note": "abre o calendário do início da vigência (o DatePicker não repassa o data-testid ao botão)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-slot=\"calendar\"] > div:first-child button:nth-of-type(2)"
+          },
+          "note": "próximo mês (jan/2027)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-reka-calendar-cell-trigger][data-value=\"2027-01-01\"]"
+          }
+        },
+        {
+          "action": "select",
+          "target": {
+            "by": "testid",
+            "value": "competency-provision-form"
+          },
+          "value": "cash"
+        },
+        {
+          "action": "select",
+          "target": {
+            "by": "testid",
+            "value": "competency-amount-mode"
+          },
+          "value": "fixed"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "competency-amount"
+          },
+          "value": "600"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "competency-max-service-days"
+          },
+          "value": "30"
+        },
+        {
+          "action": "select",
+          "target": {
+            "by": "testid",
+            "value": "competency-duration-type"
+          },
+          "value": "months"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "competency-duration-months"
+          },
+          "value": "6"
+        },
+        {
+          "action": "check",
+          "target": {
+            "by": "testid",
+            "value": "competency-allows-renewal"
+          }
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "competency-max-renewals"
+          },
+          "value": "1"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "competency-renewal-months"
+          },
+          "value": "6"
+        },
+        {
+          "action": "select",
+          "target": {
+            "by": "testid",
+            "value": "criterion-select-0-0"
+          },
+          "value": "resides_in_municipality"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-submit"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-eventual-type-error"
+          },
+          "timeout_ms": 10000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"criterion-select-0-0\"] option[value=\"cadunico_registered\"]"
+          },
+          "value": 0
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"criterion-select-0-0\"] option[value=\"receives_bolsa_familia\"]"
+          },
+          "value": 0
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"criterion-select-0-0\"] option[value=\"in_family_follow_up\"]"
+          },
+          "value": 0
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "similar-name-alert"
+          },
+          "value": "BPC"
+        },
+        {
+          "expect": "enabled",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-submit"
+          }
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-eventual-type-error"
+          },
+          "value": "tipo do instrumento"
+        }
+      ]
+    },
+    {
+      "name": "forbidden",
+      "title": "Operador sem o add-on consulta o catálogo sem botão nem menu de solicitações (CA03)",
+      "as_user": "operador",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_OPERADOR_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_OPERADOR_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/beneficios"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-catalog-search"
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-catalog-request-button"
+          },
+          "value": 0
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "a[href=\"/app/cadastros/beneficios/solicitacoes\"]"
+          },
+          "value": 0
+        }
+      ]
+    }
+  ],
+  "not_applicable": {
+    "empty_state": "A massa sempre semeia solicitações; a lista vazia está coberta no Vitest (BenefitRequestsListPage.test.ts)."
+  }
+}
