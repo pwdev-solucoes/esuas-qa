@@ -18,7 +18,8 @@ import { dismissPlatformUpdates } from "../../helpers/platform-updates";
  *    CA07, CA08, CA09, CA10 (ausência), CA12 (ausência), CA13 (ausência);
  *  - Operador sem o add-on (`E2E_CLIENT_OPERADOR_CPF`): CA11 (ausência);
  *  - Operador com o add-on "Gestão de benefícios municipais" (`E2E_CLIENT_BENEFIT_MANAGER_CPF`): RN02 (abre "Editar
- *    dados" e fecha sem salvar) e o erro de critério sem o caminho técnico do campo (achado do CA08 da #11727).
+ *    dados" e fecha sem salvar) e o erro de critério com o nome do campo em português (achado do CA08 da #11727,
+ *    corrigido na #11729).
  * Pré-condição: `E2EMunicipalBenefits11729Seeder` reaplicado logo antes (o Master altera a massa). Credenciais só do
  * ambiente; nenhum CPF, senha ou nome real aqui. Com CAPTURE_EVIDENCE=1 grava os prints em
  * `e2e/reports/11729-gerir-beneficios-municipais-acceptance/screenshots/` (raiz do meta-repo).
@@ -476,20 +477,15 @@ test.describe("HU #11729 — Operador com o add-on (RN02) e erro de critério le
     await context.close();
   });
 
-  // ACHADO ABERTO (CA08 da #11727, reverificado na #11729): a API devolve a mensagem de `required_without` com o caminho
-  // técnico ("O campo criteria groups.0.criteria.0.parameters.min years é obrigatório…"). `test.fail` registra o defeito
-  // e fica vermelho quando a correção entrar — aí remova o `test.fail`.
-  test("Achado #11727 — erro do parâmetro do critério sem o caminho técnico do campo", async ({
+  // Achado do CA08 da #11727, corrigido na #11729 (api 8fcd3bb1): o erro do parâmetro do critério mostra o nome do
+  // campo em português ("idade mínima"), sem o caminho técnico ("criteria groups.0.criteria.0.parameters.min years").
+  test("Achado #11727 corrigido — erro do parâmetro do critério com o nome do campo em português", async ({
     browser,
   }) => {
-    test.fail(
-      true,
-      "achado aberto: mensagem de validação do parâmetro do critério com o caminho técnico do campo",
-    );
     const { context, page } = await login(browser, "BENEFIT_MANAGER");
     await openDetail(page, 3);
 
-    // Achado do CA08 da #11727: o erro do parâmetro do critério não pode mostrar o caminho técnico do campo.
+    // CA08 da #11727: o erro do parâmetro do critério não mostra o caminho técnico do campo.
     await page.getByTestId("benefit-competency-new").click();
     const sheet = await fillMunicipalCompetency(page, "2027-02-01");
     await sheet.getByTestId("criterion-select-0-0").selectOption("member_age");
@@ -497,12 +493,13 @@ test.describe("HU #11729 — Operador com o add-on (RN02) e erro de critério le
     await expect(
       sheet.locator("[data-field-error], .text-destructive").first(),
     ).toBeVisible();
+    await expect(sheet).toContainText(/idade mínima/i);
+    await expect(sheet).not.toContainText(TECHNICAL_PATH);
     await shot(
       page,
-      "achado-11727-erro-de-criterio-com-caminho-tecnico",
+      "achado-11727-corrigido-erro-de-criterio-legivel",
       sheet.getByTestId("criteria-groups-editor"),
     );
-    await expect(sheet).not.toContainText(TECHNICAL_PATH);
     await page.keyboard.press("Escape");
     await context.close();
   });
