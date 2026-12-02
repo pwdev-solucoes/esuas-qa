@@ -135,6 +135,22 @@
           "note": "opções do formulário carregadas"
         },
         {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"family-note-unit-select\"]:visible"
+          },
+          "note": "a técnica tem mais de uma lotação: escolhe a unidade que assina"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "role",
+            "value": "option",
+            "name": "E2E CRAS Centro"
+          }
+        },
+        {
           "action": "fill",
           "target": {
             "by": "css",

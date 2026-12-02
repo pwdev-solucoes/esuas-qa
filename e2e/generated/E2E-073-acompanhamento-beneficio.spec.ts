@@ -50,6 +50,9 @@ test.describe('E2E-073 Acompanhamento da família que recebe benefício: registr
     await expect(page.locator('[data-testid="family-note-form-sheet"]:visible')).toBeVisible();
     // opções do formulário carregadas
     await page.waitForTimeout(1000);
+    // a técnica tem mais de uma lotação: escolhe a unidade que assina
+    await page.locator('[data-testid="family-note-unit-select"]:visible').click();
+    await page.getByRole('option', { name: 'E2E CRAS Centro' }).click();
     await page.locator('[data-testid="family-note-content"]:visible').fill('Registro de acompanhamento E2E 11732 — cenário declarativo.');
     await page.locator('[data-testid="family-note-submit"]:visible').click();
     await expect(page.locator('text=Acompanhamento registrado.')).toBeVisible({ timeout: 15000 });
