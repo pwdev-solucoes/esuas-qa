@@ -174,12 +174,14 @@ test.describe("HU #11731 — solicitação, desfecho e concessão de benefício 
       `Auxílio-natalidade E2E 11731: O benefício não tem competência vigente em ${br(date)}.`,
       { timeout: 15_000 },
     );
+    await tid("benefit-request-form-unavailable").scrollIntoViewIfNeeded();
+    await shot("CA14-sem-competencia"); // a tela diz a data (antes de abrir a lista, que cobre o aviso)
     await tid("benefit-request-form-benefit").click();
     const option = page.getByRole("option", { name: /Auxílio-natalidade E2E 11731/ });
     await expect(option).toBeVisible();
     await expect(option).toHaveAttribute("data-disabled");
     await expect(page.getByText(`O benefício não tem competência vigente em ${br(date)}.`).first()).toBeVisible();
-    await shot("CA14-sem-competencia");
+    await shot("CA14-opcao-indisponivel");
     await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
   });
@@ -356,8 +358,11 @@ test.describe("HU #11731 — solicitação, desfecho e concessão de benefício 
       expect((await report).status()).toBe(200);
       await page.waitForTimeout(700);
       await expect(page.getByTestId(`eventual-benefit-value-other_benefits-${UNIT}`)).toHaveText("1");
+      const name = k === 8 ? "CA12-15-6-mes-da-concessao" : "CA12-15-6-mes-da-renovacao";
+      // o layout rola num contêiner interno: um print dos filtros (exercício, mês, unidade) e outro do contador
+      await shot(`${name}-filtros`);
       await page.getByTestId(`eventual-benefit-group-${UNIT}`).scrollIntoViewIfNeeded();
-      await shot(k === 8 ? "CA12-15-6-mes-da-concessao" : "CA12-15-6-mes-da-renovacao");
+      await shot(name);
     });
   }
 
