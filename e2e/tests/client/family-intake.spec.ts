@@ -215,44 +215,21 @@ test.describe('HU #10619 — ingresso e programas sociais no prontuário (client
     await login(page, OPERADOR_CPF!, OPERADOR_PASS!);
     await openIntakeTab(page, FAMILY_PROGRAMS!);
 
-    const bloco = page.getByTestId('social-programs-block');
+    // HU #11733: o bloco antigo de Programas Sociais virou o bloco de benefícios de outro órgão;
+    // o Bolsa Família segue como linha somente leitura (sem checkbox nem ação de edição).
+    const bloco = page.getByTestId('external-benefits-block');
     await expect(bloco).toBeVisible();
 
-    const pbf = page.getByTestId('social-program-pbf');
-    // Visível (nunca escondido) e sem caminho de edição.
+    const pbf = page.getByTestId('social-program-pbf-row');
     await expect(pbf).toBeVisible();
-    await expect(pbf).toBeDisabled();
+    await expect(pbf.getByRole('checkbox')).toHaveCount(0);
     await expect(page.getByTestId('social-program-pbf-origin')).toContainText(/CadÚnico/i);
 
     await page.screenshot({ path: 'test-results/10619-ca05-pbf-travado.png', fullPage: true });
   });
 
-  test('CA06 — declara DOIS beneficiários de BPC na mesma família', async ({ page }) => {
-    test.skip(!FAMILY_PROGRAMS, 'Defina E2E_CLIENT_FAMILY_PROGRAMS_UUID.');
-
-    await login(page, OPERADOR_CPF!, OPERADOR_PASS!);
-    await openIntakeTab(page, FAMILY_PROGRAMS!);
-
-    await page.getByTestId('social-program-checkbox-bpc').click();
-    await expect(page.getByTestId('social-program-beneficiaries-bpc')).toBeVisible();
-
-    // Primeiro beneficiário.
-    // O Select do beneficiário não repassa o data-testid ao DOM (raiz sem elemento): usa o combobox do bloco.
-    const beneficiaries = page.getByTestId('social-program-beneficiaries-bpc');
-    await beneficiaries.getByRole('combobox').nth(0).click();
-    await page.getByRole('option').first().click();
-
-    // Segundo beneficiário — o BPC admite mais de um por família (P5/CA06).
-    await page.getByTestId('social-program-add-beneficiary-bpc').click();
-    await beneficiaries.getByRole('combobox').nth(1).click();
-    await page.getByRole('option').nth(1).click();
-
-    await page.getByTestId('social-programs-submit').click();
-
-    // Sem erro de beneficiário e as duas linhas continuam na tela após a relê.
-    await expect(page.getByTestId('social-program-error-bpc')).toHaveCount(0);
-    await expect(beneficiaries.getByRole('combobox')).toHaveCount(2);
-
-    await page.screenshot({ path: 'test-results/10619-ca06-dois-bpc.png', fullPage: true });
-  });
+  // HU #11733: o PUT families/{family}/social-programs e os checkboxes do bloco antigo saíram.
+  // O BPC com mais de um beneficiário passou a ser um registro por pessoa no bloco de benefícios
+  // de outro órgão; a cobertura está em beneficio-outro-orgao-11733.spec.ts (E2E-074).
+  test.fixme('CA06 — declara DOIS beneficiários de BPC na mesma família (substituído pela HU #11733)', async () => {});
 });
