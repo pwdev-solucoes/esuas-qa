@@ -73,7 +73,8 @@ test.describe('HU #11730 — critérios sem verificação automática (Painel Gl
     await expect(page.getByTestId('menu-group-badge-beneficios')).toHaveText('3', { timeout: 10_000 });
     await expect(page.getByTestId('menu-badge-descriptive-criteria')).toHaveText('3');
     await expect(page.getByTestId('descriptive-criteria-new-banner')).toContainText('3 critérios novos a avaliar');
-    await shot(page, 'CA03-destaque-3-no-menu-e-faixa');
+    // O menu lateral rola à parte: leva o item "Critérios sem verificação automática" (com o destaque) para a vista.
+    await shot(page, 'CA03-destaque-3-no-menu-e-faixa', page.getByTestId('menu-badge-descriptive-criteria'));
   });
 
   test('CA01 — critério do município entra na lista como Novo, com benefício, município, competência, data e autor', async ({ page }) => {
@@ -149,8 +150,10 @@ test.describe('HU #11730 — critérios sem verificação automática (Painel Gl
     await expect(sheet.getByTestId('descriptive-criterion-current-status')).toContainText(TICKET);
     await expect(sheet.getByTestId('descriptive-criterion-last-review')).toContainText('Última avaliação por');
     await expect(sheet.getByTestId('descriptive-criterion-last-review')).toContainText(today());
-    await shot(page, 'CA04-registrado-com-chamado-nome-e-data-destaque-2');
+    await shot(page, 'CA04-registrado-com-chamado-nome-e-data');
     await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await shot(page, 'CA04-destaque-2-no-menu', page.getByTestId('menu-badge-descriptive-criteria'));
   });
 
   test('CA07 — a competência do Auxílio pecúnia E2E continua com o critério descritivo original', async ({ page }) => {
