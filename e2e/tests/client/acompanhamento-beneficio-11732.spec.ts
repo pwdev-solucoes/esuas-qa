@@ -105,12 +105,23 @@ async function openSection(page: Page, family: string): Promise<string> {
 }
 
 /** Registra o acompanhamento da concessão pelo botão do card; espera o 201 do POST de anotação. */
-async function register(page: Page, request: string, text: string): Promise<Record<string, unknown>> {
+async function register(
+  page: Page,
+  request: string,
+  text: string,
+  unitName = "E2E CRAS Centro",
+): Promise<Record<string, unknown>> {
   await tid(page, `benefit-follow-up-register-${request}`).click();
   const sheet = tid(page, "family-note-form-sheet");
   await expect(sheet).toBeVisible();
   await expect(tid(page, "family-note-benefit-request")).toBeVisible();
   await page.waitForTimeout(700);
+  // Com mais de uma lotação o formulário não pré-escolhe a unidade que assina (regra geral da anotação).
+  const unitSelect = tid(page, "family-note-unit-select");
+  if ((await unitSelect.textContent())?.includes("Selecione a unidade")) {
+    await unitSelect.click();
+    await page.getByRole("option", { name: unitName, exact: true }).click();
+  }
   await tid(page, "family-note-content").fill(text);
   const post = page.waitForResponse((r) => /\/families\/[^/]+\/notes$/.test(r.url()) && r.request().method() === "POST");
   await tid(page, "family-note-submit").click();
@@ -363,7 +374,7 @@ test.describe("HU #11732 — técnico do CREAS", () => {
     await expect(card).toBeVisible();
     await expect(card).toContainText("E2E CRAS Centro");
     const text = "Registro de acompanhamento E2E 11732 — contato do CREAS que acompanha a família (CA02).";
-    await register(creas, R1, text);
+    await register(creas, R1, text, "E2E CREAS");
     await expect(tid(creas, `benefit-follow-up-last-${R1}`)).toContainText(`Último acompanhamento em ${br(new Date())}`);
     const records = await expandRecords(creas, R1);
     const item = records.locator('[data-testid="family-note-item"]').filter({ hasText: text });
