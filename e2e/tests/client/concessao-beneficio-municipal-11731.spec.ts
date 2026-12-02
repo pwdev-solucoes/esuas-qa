@@ -13,6 +13,7 @@ import { dismissPlatformUpdates } from "../../helpers/platform-updates";
  */
 
 const BASE = process.env.CLIENT_BASE_URL;
+const API_BASE = process.env.E2E_API_BASE_URL ?? "http://localhost:8000";
 const TENANT_UUID = process.env.E2E_TENANT_UUID ?? "00000000-0000-4000-8000-0000000000c1";
 const SHOTS = path.resolve(
   __dirname,
@@ -121,6 +122,34 @@ async function grant(uuid: string): Promise<void> {
   await tid(`benefit-request-action-grant-${uuid}`).click();
   await expect(tid("benefit-grant-sheet")).toBeVisible();
   await action("grant", uuid, "benefit-grant-submit", "grant");
+}
+
+/** #11729 — chamada direta à API do client (mesma sessão do Master), para provar a recusa no servidor. */
+async function api(method: "GET" | "POST" | "DELETE", url: string, data?: unknown) {
+  const cookies = await page.context().cookies();
+  const xsrf = decodeURIComponent(cookies.find((c) => c.name === "XSRF-TOKEN")?.value ?? "");
+  return page.context().request.fetch(`${API_BASE}/api/client${url}`, {
+    method,
+    data,
+    headers: {
+      Accept: "application/json",
+      Origin: BASE!,
+      Referer: `${BASE}/app`,
+      "X-Requested-With": "XMLHttpRequest",
+      "X-Tenant-UUID": TENANT_UUID,
+      "X-XSRF-TOKEN": xsrf,
+    },
+  });
+}
+
+/** Abre o calendário do campo `label` dentro de `scope` e escolhe o dia ISO (molde de gerir-beneficios-municipais-11729). */
+async function pickDate(scope: Locator, label: string, day: string): Promise<void> {
+  await scope.locator(`div:has(> label:has-text("${label}")) > button`).first().click();
+  const cell = page.locator(`[data-reka-calendar-cell-trigger][data-value="${day}"]:not([data-outside-view])`);
+  for (let i = 0; i < 24 && !(await cell.isVisible()); i++) {
+    await page.locator(`[data-slot="calendar"] > div:first-child button:nth-of-type(1)`).click();
+  }
+  await cell.click();
 }
 
 test.beforeAll(async ({ browser }) => {
@@ -323,4 +352,54 @@ test.describe("HU #11731 — solicitação, desfecho e concessão de benefício 
       await shot(k === 8 ? "CA12-15-6-mes-da-concessao" : "CA12-15-6-mes-da-renovacao");
     });
   }
+
+  // HU #11731 — reverificação do CA05/CA06 da #11729 (RN04), só exercitáveis agora que existe registro de família:
+  // B6 "Auxílio pecúnia E2E 11731" tem a solicitação …113 (F6) pedida e concedida há 60 dias.
+  test("#11729 CA05/CA06 — competência em uso: só encerrar; encerrar antes do último registro é recusado, depois é aceito", async () => {
+    const benefit = id(16);
+    const last = addDays(today(), -60);
+    const show = await api("GET", `/benefit-catalog/${benefit}`);
+    expect(show.status()).toBe(200);
+    const competency = ((await show.json()) as { data: { competencies: Array<{ uuid: string; last_usage_on: string | null }> } })
+      .data.competencies[0];
+    expect(competency.last_usage_on).toBe(iso(last));
+
+    // CA05 — em uso: sem Editar nem Excluir, com a explicação; a API recusa a exclusão.
+    await page.goto(`/app/cadastros/beneficios/${benefit}`);
+    await dismissPlatformUpdates(page);
+    const card = page.getByTestId("benefit-competency").first();
+    await expect(card).toBeVisible({ timeout: 15_000 });
+    await expect(card.getByTestId("benefit-competency-usage")).toHaveText(/Em uso/);
+    await expect(card.getByTestId("benefit-competency-edit")).toHaveCount(0);
+    await expect(card.getByTestId("benefit-competency-remove")).toHaveCount(0);
+    await expect(card.getByTestId("benefit-competency-close")).toBeVisible();
+    await expect(page.getByTestId("benefit-competency-in-use-hint").first()).toContainText(
+      "Só pode ser encerrada. Para mudar a regra, crie uma nova competência.",
+    );
+    await shot("11729-CA05-em-uso-so-encerrar");
+    const remove = await api("DELETE", `/municipal-benefits/${benefit}/competencies/${competency.uuid}`);
+    expect(remove.status(), "excluir competência em uso").toBe(422);
+
+    // CA06 — encerrar antes do último registro: a tela mostra o último registro e a API recusa.
+    const before = await api("POST", `/municipal-benefits/${benefit}/competencies/${competency.uuid}/close`, {
+      ends_on: iso(addDays(last, -1)),
+    });
+    expect(before.status(), "encerrar antes do último registro").toBe(422);
+    expect(JSON.stringify(await before.json())).toContain(`o último é de ${br(last)}`);
+
+    await card.getByTestId("benefit-competency-close").click();
+    const dialog = page.getByTestId("close-competency-dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByTestId("close-competency-last-usage")).toHaveText(`Último registro em ${br(last)}`);
+    // Ontem (≥ último registro): encerrada já hoje. Encerrar hoje mantém "Vigente" até o fim do dia (fim inclusivo).
+    await pickDate(dialog, "Fim da vigência", iso(addDays(today(), -1)));
+    await shot("11729-CA06-encerrar-depois-do-ultimo-registro");
+    const closed = page.waitForResponse((r) => r.url().includes(`/competencies/${competency.uuid}/close`));
+    await page.getByTestId("close-competency-confirm").click();
+    expect((await closed).status()).toBe(200);
+    await expect(dialog).toBeHidden();
+    await expect(page.getByTestId("benefit-competency-status").first()).toHaveText("Encerrada");
+    await expect(card).toContainText(br(addDays(today(), -1)));
+    await shot("11729-CA06-encerrada");
+  });
 });
