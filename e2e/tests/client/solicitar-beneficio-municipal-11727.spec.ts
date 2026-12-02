@@ -38,7 +38,9 @@ const uuid = (n: number): string =>
 const CATALOG = "/app/cadastros/beneficios";
 const LIST = "/app/cadastros/beneficios/solicitacoes";
 const NEW = `${LIST}/nova`;
-const MENU_LINK = `a[href="${LIST}"]`;
+// HU #11729: o catálogo mínimo (com o link para as solicitações) foi substituído pelo catálogo do município; o acesso
+// às solicitações fica no item do menu lateral (botão, sem href).
+const MENU_LINK = 'aside button:has-text("Solicitações de benefício")';
 const FORBIDDEN_CRITERIA = [
   "cadunico_registered",
   "receives_bolsa_familia",
