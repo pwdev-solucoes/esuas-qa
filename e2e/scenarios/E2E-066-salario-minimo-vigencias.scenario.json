@@ -272,8 +272,8 @@
             "by": "css",
             "value": "[data-testid=\"mw-row-2025-01-01\"] [data-testid=\"mw-ends-on\"]"
           },
-          "value": "Sem data de fim",
-          "note": "RN01: sem o futuro, o vigente volta a não ter fim"
+          "value": "31/05/2027",
+          "note": "RN01: sem o 01/01/2027, o vigente volta a terminar na véspera do próximo início da massa (01/06/2027)"
         }
       ]
     },
