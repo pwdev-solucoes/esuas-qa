@@ -304,8 +304,10 @@ test.describe("HU #11733 — benefício acessado em outro órgão (Master)", () 
       .filter({ hasText: "Antônio E2E 11733" })
       .first();
     await situation(record, "stop");
+    // O diálogo já sugere a data de hoje: sem ela o registro não é salvo.
+    await tid("external-benefit-situation-date").fill("");
     await tid("external-benefit-situation-confirm").click();
-    await expect(tid("external-benefit-situation-date-error")).toBeVisible();
+    await expect(tid("external-benefit-situation-date-error")).toHaveText("Informe a data.");
     await tid("external-benefit-situation-date").fill(iso(today()));
     await confirmSituation();
 
