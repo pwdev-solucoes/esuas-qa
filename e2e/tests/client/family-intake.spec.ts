@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { dismissPlatformUpdates } from '../../helpers/platform-updates';
 
 /**
  * E2E do bloco de INGRESSO e PROGRAMAS SOCIAIS do prontuário (HU #10619 —
@@ -36,6 +37,8 @@ import { expect, test, type Page } from '@playwright/test';
  */
 
 const BASE = process.env.CLIENT_BASE_URL;
+const API_BASE = process.env.E2E_API_BASE_URL ?? 'http://localhost:8090';
+const TENANT_UUID = process.env.E2E_TENANT_UUID ?? '00000000-0000-4000-8000-0000000000c1';
 const OPERADOR_CPF = process.env.E2E_CLIENT_OPERADOR_CPF;
 const OPERADOR_PASS = process.env.E2E_CLIENT_OPERADOR_PASSWORD;
 
@@ -215,44 +218,83 @@ test.describe('HU #10619 — ingresso e programas sociais no prontuário (client
     await login(page, OPERADOR_CPF!, OPERADOR_PASS!);
     await openIntakeTab(page, FAMILY_PROGRAMS!);
 
-    const bloco = page.getByTestId('social-programs-block');
+    // HU #11733: o bloco antigo de Programas Sociais virou o bloco de benefícios de outro órgão;
+    // o Bolsa Família segue como linha somente leitura (sem checkbox nem ação de edição).
+    const bloco = page.getByTestId('external-benefits-block');
     await expect(bloco).toBeVisible();
 
-    const pbf = page.getByTestId('social-program-pbf');
-    // Visível (nunca escondido) e sem caminho de edição.
+    const pbf = page.getByTestId('social-program-pbf-row');
     await expect(pbf).toBeVisible();
-    await expect(pbf).toBeDisabled();
+    await expect(pbf.getByRole('checkbox')).toHaveCount(0);
     await expect(page.getByTestId('social-program-pbf-origin')).toContainText(/CadÚnico/i);
 
     await page.screenshot({ path: 'test-results/10619-ca05-pbf-travado.png', fullPage: true });
   });
 
-  test('CA06 — declara DOIS beneficiários de BPC na mesma família', async ({ page }) => {
+  // HU #11733: o PUT families/{family}/social-programs e os checkboxes do bloco antigo saíram. A regra do CA06
+  // (dois beneficiários do BPC na mesma família) passou a ser UM registro "recebe" por integrante no bloco de
+  // benefícios de outro órgão. Massa: E2EProntuarioSeeder (repõe a família sem registros a cada rodada).
+  test('CA06 — dois beneficiários do BPC na mesma família: um registro por integrante; o PUT antigo responde 405', async ({ page }) => {
     test.skip(!FAMILY_PROGRAMS, 'Defina E2E_CLIENT_FAMILY_PROGRAMS_UUID.');
 
     await login(page, OPERADOR_CPF!, OPERADOR_PASS!);
     await openIntakeTab(page, FAMILY_PROGRAMS!);
+    await dismissPlatformUpdates(page);
 
-    await page.getByTestId('social-program-checkbox-bpc').click();
-    await expect(page.getByTestId('social-program-beneficiaries-bpc')).toBeVisible();
+    const xsrf = decodeURIComponent((await page.context().cookies()).find((c) => c.name === 'XSRF-TOKEN')?.value ?? '');
+    const headers = {
+      Accept: 'application/json',
+      Origin: BASE!,
+      Referer: `${BASE}/app`,
+      'X-Requested-With': 'XMLHttpRequest',
+      'X-Tenant-UUID': TENANT_UUID,
+      'X-XSRF-TOKEN': xsrf,
+    };
+    const url = (path: string) => `${API_BASE}/api/client/families/${FAMILY_PROGRAMS}${path}`;
 
-    // Primeiro beneficiário.
-    // O Select do beneficiário não repassa o data-testid ao DOM (raiz sem elemento): usa o combobox do bloco.
-    const beneficiaries = page.getByTestId('social-program-beneficiaries-bpc');
-    await beneficiaries.getByRole('combobox').nth(0).click();
-    await page.getByRole('option').first().click();
+    // O bloco antigo não grava mais: o verbo saiu da rota.
+    const legacy = await page.request.put(url('/social-programs'), { headers, data: { programs: [] } });
+    expect(legacy.status(), 'PUT do bloco antigo de Programas Sociais').toBe(405);
 
-    // Segundo beneficiário — o BPC admite mais de um por família (P5/CA06).
-    await page.getByTestId('social-program-add-beneficiary-bpc').click();
-    await beneficiaries.getByRole('combobox').nth(1).click();
-    await page.getByRole('option').nth(1).click();
+    // Dois integrantes recebem BPC: dois registros, um por pessoa.
+    const optionsRes = await page.request.get(url('/external-benefits/options'), { headers });
+    expect(optionsRes.status()).toBe(200);
+    const options = (await optionsRes.json()).data as {
+      recorded_on: string;
+      units: { uuid: string }[];
+      benefits: { uuid: string; code: string | null }[];
+      members: { uuid: string; name: string }[];
+    };
+    const bpc = options.benefits.find((b) => b.code === 'bpc');
+    expect(bpc, 'BPC (code = bpc) no catálogo').toBeTruthy();
+    const members = options.members.slice(0, 2);
+    expect(members).toHaveLength(2);
 
-    await page.getByTestId('social-programs-submit').click();
+    for (const member of members) {
+      const res = await page.request.post(url('/external-benefits'), {
+        headers,
+        data: {
+          benefit_uuid: bpc!.uuid,
+          family_member_uuid: member.uuid,
+          social_unit_uuid: options.units[0].uuid,
+          status: 'receives',
+          recorded_on: options.recorded_on,
+        },
+      });
+      expect(res.status(), `BPC de ${member.name}`).toBe(201);
+    }
 
-    // Sem erro de beneficiário e as duas linhas continuam na tela após a relê.
-    await expect(page.getByTestId('social-program-error-bpc')).toHaveCount(0);
-    await expect(beneficiaries.getByRole('combobox')).toHaveCount(2);
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+    await dismissPlatformUpdates(page);
+    const cards = page.locator('[data-testid="external-benefit-card"][data-status="receives"]:visible').filter({ hasText: /BPC/ });
+    await expect(cards).toHaveCount(2);
+    for (const member of members) {
+      await expect(cards.filter({ hasText: member.name })).toHaveCount(1);
+    }
+    await expect(page.getByTestId('social-programs-block')).toHaveCount(0);
 
-    await page.screenshot({ path: 'test-results/10619-ca06-dois-bpc.png', fullPage: true });
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: 'test-results/10619-ca06-bpc-por-integrante.png', fullPage: true });
   });
 });

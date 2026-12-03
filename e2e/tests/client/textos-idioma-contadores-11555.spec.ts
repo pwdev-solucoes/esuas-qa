@@ -238,7 +238,8 @@ test.describe("US-AJ-20 — textos, idioma e contadores (client, navegador em in
     await expect(block).toBeVisible({ timeout: 20_000 });
     // Rola até a LISTA de programas sociais (a linha do Bolsa Família), não o cabeçalho.
     const pbfRow = operator
-      .getByTestId("social-programs-block")
+      // HU #11733: o bloco de Programas Sociais virou o de benefícios de outro órgão.
+      .getByTestId("external-benefits-block")
       .getByTestId("social-program-pbf-row");
     await expect(pbfRow).toContainText("Bolsa Família");
     await pbfRow.scrollIntoViewIfNeeded();
