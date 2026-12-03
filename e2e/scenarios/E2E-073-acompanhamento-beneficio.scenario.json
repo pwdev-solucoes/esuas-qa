@@ -1,0 +1,467 @@
+{
+  "schema_version": 1,
+  "id": "E2E-073",
+  "title": "Acompanhamento da família que recebe benefício: registrar o acompanhamento da concessão, texto obrigatório e concessão sem registro com o atalho do ingresso",
+  "description": "HU #11732: a técnica do CRAS Centro abre a seção \"Acompanhamento do benefício\" do prontuário, registra o acompanhamento da concessão R1 da família Souza E2E 11732 (formulário com o bloco 12 e a concessão travados) e a data do último acompanhamento passa a hoje (CA01); sem texto, o formulário não envia e diz que o texto é obrigatório; na família Lima E2E 11732 a concessão R2 aparece com \"Sem acompanhamento registrado\", sem alerta, e o atalho para o ingresso no acompanhamento familiar é só um convite (CA04, CA05). Massa do E2EBenefitFollowUp11732Seeder (reaplicar antes de cada rodada); dados fictícios, nenhum dado pessoal.",
+  "feature_slug": "11732-acompanhamento-03-evidencias",
+  "ac_refs": [
+    "AC-002"
+  ],
+  "priority": "P1",
+  "tags": [
+    "client",
+    "beneficios",
+    "acompanhamento-beneficio"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "users": [
+      {
+        "role": "tecnico_cras",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_OPERADOR_CPF",
+          "password": "E2E_CLIENT_OPERADOR_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "Massa do E2EBenefitFollowUp11732Seeder: família …11732001 (Souza) com R1 …11732101 em curso e um registro de acompanhamento; família …11732002 (Lima) sem PAIF/PAEFI, com R2 …11732102 em curso sem registro",
+      "Técnica do CRAS Centro (unidade de referência das famílias da massa)",
+      "happy_path grava um registro em R1; reaplicar o seeder antes da spec manual"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Registrar o acompanhamento da concessão em curso: a data do último acompanhamento passa a hoje (CA01)",
+      "as_user": "tecnico_cras",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_OPERADOR_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_OPERADOR_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011732001?tab=acompanhamento-beneficio"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-follow-up-block\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "abas do prontuário montadas"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-follow-up-card-00000000-0000-4000-8000-000011732101\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-follow-up-register-00000000-0000-4000-8000-000011732101\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"family-note-form-sheet\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1000,
+          "note": "opções do formulário carregadas"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"family-note-unit-select\"]:visible"
+          },
+          "note": "a técnica tem mais de uma lotação: escolhe a unidade que assina"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "role",
+            "value": "option",
+            "name": "E2E CRAS Centro"
+          }
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"family-note-content\"]:visible"
+          },
+          "value": "Registro de acompanhamento E2E 11732 — cenário declarativo."
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"family-note-submit\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "text=Acompanhamento registrado."
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "resumo recarregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-follow-up-last-00000000-0000-4000-8000-000011732101\"]:visible"
+          },
+          "value": "Último acompanhamento em"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-follow-up-toggle-00000000-0000-4000-8000-000011732101\"]:visible"
+          },
+          "value": "Ver registros (2)"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"family-note-form-sheet\"]:visible"
+          },
+          "value": 0
+        }
+      ]
+    },
+    {
+      "name": "validation",
+      "title": "Sem texto o registro não é enviado e o formulário diz que o texto é obrigatório",
+      "as_user": "tecnico_cras",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_OPERADOR_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_OPERADOR_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011732001?tab=acompanhamento-beneficio"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-follow-up-block\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "abas do prontuário montadas"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-follow-up-card-00000000-0000-4000-8000-000011732101\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-follow-up-register-00000000-0000-4000-8000-000011732101\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"family-note-form-sheet\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1000,
+          "note": "opções do formulário carregadas"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"family-note-submit\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"family-note-form-sheet\"] [role=\"alert\"]:has-text(\"Escreva a anotação.\")"
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"family-note-form-sheet\"]:visible"
+          }
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"family-note-form-sheet\"] p[role=\"alert\"]:has-text(\"Escreva a anotação.\")"
+          },
+          "value": "Escreva a anotação."
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"family-note-benefit-request\"]:visible"
+          }
+        }
+      ]
+    },
+    {
+      "name": "edge_case",
+      "title": "Concessão sem registro: \"Sem acompanhamento registrado\" sem alerta e atalho para o ingresso (CA04, CA05)",
+      "as_user": "tecnico_cras",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_OPERADOR_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_OPERADOR_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011732002?tab=acompanhamento-beneficio"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-follow-up-block\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "abas do prontuário montadas"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-follow-up-card-00000000-0000-4000-8000-000011732102\"]:visible"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-follow-up-last-00000000-0000-4000-8000-000011732102\"]:visible"
+          },
+          "value": "Sem acompanhamento registrado"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-follow-up-card-00000000-0000-4000-8000-000011732102\"] [role=\"alert\"]"
+          },
+          "value": 0
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-follow-up-register-00000000-0000-4000-8000-000011732102\"]:visible"
+          }
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-follow-up-admission-shortcut\"]:visible"
+          },
+          "value": "A família não tem acompanhamento PAIF ou PAEFI vigente."
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-follow-up-admission-action\"]:visible"
+          }
+        }
+      ]
+    }
+  ]
+}
