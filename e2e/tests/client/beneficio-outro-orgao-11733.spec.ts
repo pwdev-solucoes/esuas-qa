@@ -172,6 +172,7 @@ test.describe("HU #11733 — benefício acessado em outro órgão (Master)", () 
     await openIntake(F.santos);
     await expect(page.locator('[data-testid="social-programs-block"]:visible')).toHaveCount(0);
     await expect(tid("external-benefits-block").first()).toContainText("Benefícios de outros órgãos");
+    await tid("external-benefits-block").first().scrollIntoViewIfNeeded();
     await shot("ca10-bloco-novo");
 
     await openForm();
@@ -232,6 +233,7 @@ test.describe("HU #11733 — benefício acessado em outro órgão (Master)", () 
     // Família Costa: CadÚnico sem a informação ⇒ "Não informado".
     await openIntake(F.costa);
     await expect(tid("external-benefits-pbf-value").first()).toHaveText("Não informado");
+    await tid("social-program-pbf-row").first().scrollIntoViewIfNeeded();
     await shot("ca08-bolsa-familia-nao-informado");
   });
 
@@ -428,6 +430,7 @@ test.describe("HU #11733 — benefício acessado em outro órgão (Master)", () 
     const seeded = tid("external-benefit-card").filter({ has: page.locator('[data-testid="external-benefit-referral"]') });
     await expect(seeded).toHaveCount(1);
     await expect(seeded.first().locator('[data-testid="external-benefit-referral"]')).toContainText("09");
+    await seeded.first().scrollIntoViewIfNeeded();
     await shot("ca15-encaminhamento-da-massa");
 
     await openForm();

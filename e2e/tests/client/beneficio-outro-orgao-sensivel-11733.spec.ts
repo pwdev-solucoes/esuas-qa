@@ -84,6 +84,7 @@ test.describe("HU #11733 — CA12 benefício sensível (CRAS, CREAS e Master)", 
       await openIntake(page);
       await expect(sensitiveCard(page)).toHaveCount(0);
       await expect(page.locator('[data-testid="external-benefits-block"]:visible').first()).not.toContainText(SENSITIVE);
+      await page.locator('[data-testid="external-benefits-block"]:visible').first().scrollIntoViewIfNeeded();
       await shot(page, "ca12-cras-sem-o-registro");
 
       const res = await show(page);
