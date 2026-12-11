@@ -1,0 +1,339 @@
+{
+  "schema_version": 1,
+  "id": "E2E-076",
+  "title": "Filtro Município do Operacional Global sem 403: critérios sem verificação automática, solicitações e municipais aprovados",
+  "description": "HU #11730 (correção do CA09): o Operacional Global abre o filtro 'Município', busca e escolhe o município A em Critérios sem verificação automática e a lista passa a mostrar só itens dele, sem nacional nem do município B (happy_path); repete o filtro nas filas de solicitações e de municipais aprovados e nenhuma tela vai para /403 (forbidden_regression). O filtro usa relationals/tenants, sem tenants.index. Massa do E2EDescriptiveCriteria11730Seeder (reaplicar antes de cada rodada); dados fictícios, nenhum dado pessoal.",
+  "feature_slug": "11730-criterios-04-filtro-municipio-operacional",
+  "ac_refs": [
+    "AC-007",
+    "AC-008"
+  ],
+  "priority": "P1",
+  "tags": [
+    "admin",
+    "beneficios",
+    "criterios-descritivos",
+    "operacional-global"
+  ],
+  "preconditions": {
+    "base_url_env": "E2E_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "users": [
+      {
+        "role": "operacional_global",
+        "credentials_env": {
+          "cpf": "E2E_ADMIN_OPERADOR_CPF",
+          "password": "E2E_ADMIN_OPERADOR_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "Massa do E2EDescriptiveCriteria11730Seeder: itens …11730103 (nacional), …113 (Auxílio pecúnia E2E) e …123 (solicitação aguardando) do município A; …143 do município B",
+      "Operacional Global com descriptive-criteria.*, sem tenants.index (RoleSeeder)",
+      "Nenhum teste altera a massa"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Filtrar os critérios pelo município A como Operacional Global: sem item nacional nem do município B",
+      "as_user": "operacional_global",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_ADMIN_OPERADOR_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_ADMIN_OPERADOR_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído: espera a URL autenticada",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir antes de fechá-lo"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades da plataforma, se estiver aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/descriptive-criteria"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "carrega a tela"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"descriptive-criteria-filter-tenant\"] [data-testid=\"geo-layer-tenant-combobox\"]"
+          }
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "geo-layer-tenant-search"
+          },
+          "value": "CadÚnico"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "busca no servidor (relationals/tenants)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-layer-tenant-option-00000000-0000-4000-8000-0000000000c1"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "recarga da lista filtrada"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "descriptive-criterion-row-00000000-0000-4000-8000-000011730113"
+          },
+          "note": "item do município A segue na lista"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "descriptive-criterion-row-00000000-0000-4000-8000-000011730143"
+          },
+          "value": 0,
+          "note": "item do município B some"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "descriptive-criterion-row-00000000-0000-4000-8000-000011730103"
+          },
+          "value": 0,
+          "note": "item nacional some"
+        }
+      ]
+    },
+    {
+      "name": "forbidden_regression",
+      "title": "O filtro Município abre e filtra nas três telas sem ir para /403",
+      "as_user": "operacional_global",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_ADMIN_OPERADOR_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_ADMIN_OPERADOR_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído: espera a URL autenticada",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir antes de fechá-lo"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades da plataforma, se estiver aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/descriptive-criteria"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "carrega a tela"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"descriptive-criteria-filter-tenant\"] [data-testid=\"geo-layer-tenant-combobox\"]"
+          }
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "geo-layer-tenant-search"
+          },
+          "value": "CadÚnico"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "busca no servidor (relationals/tenants)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-layer-tenant-option-00000000-0000-4000-8000-0000000000c1"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "recarga da lista filtrada"
+        },
+        {
+          "action": "goto",
+          "value": "/app/benefit-requests"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "carrega a tela"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-requests-filter-tenant\"] [data-testid=\"geo-layer-tenant-combobox\"]"
+          }
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "geo-layer-tenant-search"
+          },
+          "value": "CadÚnico"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "busca no servidor (relationals/tenants)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-layer-tenant-option-00000000-0000-4000-8000-0000000000c1"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "recarga da lista filtrada"
+        },
+        {
+          "action": "goto",
+          "value": "/app/municipal-benefits"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "carrega a tela"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"municipal-benefits-filter-tenant\"] [data-testid=\"geo-layer-tenant-combobox\"]"
+          }
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "geo-layer-tenant-search"
+          },
+          "value": "CadÚnico"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "busca no servidor (relationals/tenants)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-layer-tenant-option-00000000-0000-4000-8000-0000000000c1"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "recarga da lista filtrada"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "url",
+          "value": "/app/municipal-benefits",
+          "note": "nenhuma navegação para /403 (a última tela segue em municipais aprovados)"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "municipal-benefits-filter-tenant"
+          }
+        }
+      ]
+    }
+  ]
+}
