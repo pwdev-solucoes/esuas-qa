@@ -8,7 +8,8 @@ import { dismissPlatformUpdates } from '../../helpers/platform-updates';
  * HU #11730 — critérios sem verificação automática (Painel Global › Benefícios). Spec MANUAL no project `chromium`,
  * no máximo 2 logins:
  *  - Administrador: sessão herdada (`.auth/super-admin.json`) — CA03, CA01, CA02, CA06, CA09, CA11, CA05, CA04, CA07;
- *  - Operacional Global (`E2E_ADMIN_OPERADOR_CPF`/`_PASSWORD`) — CA10.
+ *  - Operacional Global (`E2E_ADMIN_OPERADOR_CPF`/`_PASSWORD`) — CA10, CA09 sem 403 e regressão do filtro Município
+ *    em solicitações e municipais aprovados (#11728); um único login.
  * Massa: `E2EDescriptiveCriteria11730Seeder` (UUIDs `…11730NNN`) — reaplique antes de cada rodada (o CA04 muda o
  * …11730113 e o CA10 o …11730103). Textos de critério fictícios; nenhum CPF, senha ou nome real aqui. Com
  * CAPTURE_EVIDENCE=1 grava um print por CA em
@@ -168,14 +169,28 @@ test.describe('HU #11730 — critérios sem verificação automática (Painel Gl
   test.describe('Operacional Global', () => {
     test.use({ storageState: { cookies: [], origins: [] } });
 
-    test('CA10 — o Operacional Global muda o item para "Em avaliação" com o nome dele e a data', async ({ page }) => {
+    // Um único login para o bloco (throttle do login): a mesma página serve ao CA10, ao CA09 e à regressão.
+    let page: Page;
+    const forbidden: string[] = [];
+
+    test.beforeAll(async ({ browser, baseURL }) => {
+      page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 } });
+      page.on('response', (res) => {
+        if (res.status() === 403) forbidden.push(new URL(res.url()).pathname);
+      });
       await page.goto('/auth/login');
       await page.locator('input#cpf').fill(credential('E2E_ADMIN_OPERADOR_CPF'));
       await page.locator('input#password').fill(credential('E2E_ADMIN_OPERADOR_PASSWORD'));
       await page.locator('button[type="submit"]').click();
       await page.waitForURL(/\/app/);
-      await openList(page);
+    });
 
+    test.afterAll(async () => {
+      await page.close();
+    });
+
+    test('CA10 — o Operacional Global muda o item para "Em avaliação" com o nome dele e a data', async () => {
+      await openList(page);
       let sheet = await evaluate(page, NATIONAL);
       await sheet.getByTestId('descriptive-criterion-target-in_review').check();
       await sheet.getByTestId('descriptive-criterion-save').click();
@@ -193,6 +208,42 @@ test.describe('HU #11730 — critérios sem verificação automática (Painel Gl
       await page.getByTestId('descriptive-criteria-verifiable-open').click();
       await expect(page.getByTestId('verifiable-criteria-list')).toBeVisible({ timeout: 10_000 });
       await shot(page, 'CA10-operacional-global-consulta-verificaveis');
+    });
+
+    test('CA09 — o Operacional Global filtra pelo município A sem 403', async () => {
+      await openList(page);
+      await page.getByTestId('descriptive-criteria-filter-tenant').getByTestId('geo-layer-tenant-combobox').click();
+      await page.getByTestId('geo-layer-tenant-search').fill('CadÚnico');
+      await page.waitForTimeout(700);
+      await page.getByTestId(`geo-layer-tenant-option-${TENANT_A}`).click();
+      await page.waitForTimeout(700);
+      await expect(row(page, OTHER_TENANT)).toHaveCount(0, { timeout: 10_000 });
+      await expect(row(page, NATIONAL)).toHaveCount(0);
+      await expect(row(page, PECUNIA)).toBeVisible();
+      await expect(page).not.toHaveURL(/\/403/);
+      expect(forbidden.filter((p) => p.endsWith('/api/tenants'))).toEqual([]);
+      await shot(page, 'CA09-operacional-global-filtro-municipio', row(page, PECUNIA));
+    });
+
+    test('regressão — o filtro Município abre sem 403 em solicitações e municipais aprovados', async () => {
+      const screens: Array<{ path: string; filter: string }> = [
+        { path: '/app/benefit-requests', filter: 'benefit-requests-filter-tenant' },
+        { path: '/app/municipal-benefits', filter: 'municipal-benefits-filter-tenant' },
+      ];
+      for (const screen of screens) {
+        await page.goto(screen.path);
+        await dismissPlatformUpdates(page);
+        const combo = page.getByTestId(screen.filter).getByTestId('geo-layer-tenant-combobox');
+        await expect(combo).toBeVisible({ timeout: 15_000 });
+        await combo.click();
+        await page.getByTestId('geo-layer-tenant-search').fill('CadÚnico');
+        await page.waitForTimeout(700);
+        await page.getByTestId(`geo-layer-tenant-option-${TENANT_A}`).click();
+        await page.waitForTimeout(700);
+        await expect(combo).toContainText('CadÚnico');
+        await expect(page).not.toHaveURL(/\/403/);
+      }
+      expect(forbidden.filter((p) => p.endsWith('/api/tenants'))).toEqual([]);
     });
   });
 });
