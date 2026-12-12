@@ -1,0 +1,310 @@
+{
+  "schema_version": 1,
+  "id": "E2E-077",
+  "title": "Benefício sensível só para quem acompanha a família hoje: o técnico do CREAS vê a concessão com o PAEFI vigente, não vê depois do desligamento e volta a ver no reingresso",
+  "description": "HU #11816: o técnico do CREAS abre a seção Benefícios do prontuário. F1 (PAEFI vigente) mostra a concessão R1 registrada pelo CRAS Centro (CA01); F2 (PAEFI desligado) abre o prontuário e a concessão R2 está AUSENTE — a evidência é a ausência (CA02); F3 (PAEFI desligado e novo PAEFI vigente) volta a mostrar R3 (CA04). Massa do E2EBenefitSensitive11816Seeder (reaplicar antes da rodada); a rodada só lê, não altera a massa; dados fictícios, nenhum dado pessoal.",
+  "feature_slug": "11816-sensivel-02-evidencias",
+  "ac_refs": [
+    "AC-003"
+  ],
+  "priority": "P1",
+  "tags": [
+    "client",
+    "beneficios",
+    "sensivel"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "users": [
+      {
+        "role": "creas",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_CREAS_OPERADOR_CPF",
+          "password": "E2E_CLIENT_CREAS_OPERADOR_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "Massa do E2EBenefitSensitive11816Seeder: famílias …11816001 (PAEFI vigente no CREAS), …002 (PAEFI desligado), …003 (PAEFI desligado e novo vigente) com concessões …101, …102 e …103 do benefício sensível, registradas pelo CRAS Centro",
+      "Técnico do CREAS com lotação vigente só no CREAS"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Unidade que acompanha hoje vê: F1 mostra a concessão R1 (CA01)",
+      "as_user": "creas",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_CREAS_OPERADOR_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_CREAS_OPERADOR_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011816001?tab=beneficios"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-register-action\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "abas do prontuário montadas"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-00000000-0000-4000-8000-000011816101\"]:visible"
+          }
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-00000000-0000-4000-8000-000011816101\"]:visible"
+          },
+          "value": "Auxílio-aluguel sensível E2E 11816"
+        }
+      ]
+    },
+    {
+      "name": "forbidden",
+      "title": "Unidade que já acompanhou não vê: F2 abre e a concessão R2 está ausente — a evidência é a ausência (CA02)",
+      "as_user": "creas",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_CREAS_OPERADOR_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_CREAS_OPERADOR_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011816002?tab=beneficios"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-register-action\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "abas do prontuário montadas"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "hidden",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-00000000-0000-4000-8000-000011816102\"]:visible"
+          }
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-register-action\"]:visible"
+          }
+        }
+      ]
+    },
+    {
+      "name": "reingresso",
+      "title": "Novo acompanhamento devolve o acesso: F3 mostra a concessão R3 (CA04)",
+      "as_user": "creas",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_CREAS_OPERADOR_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_CREAS_OPERADOR_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011816003?tab=beneficios"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-register-action\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "abas do prontuário montadas"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-00000000-0000-4000-8000-000011816103\"]:visible"
+          }
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-00000000-0000-4000-8000-000011816103\"]:visible"
+          },
+          "value": "Auxílio-aluguel sensível E2E 11816"
+        }
+      ]
+    }
+  ],
+  "not_applicable": {
+    "validation_error": "Leitura sem formulário: a regra é de visibilidade e não há campo a validar.",
+    "empty_state": "A massa sempre semeia concessões; a ausência por regra é a própria variante forbidden."
+  }
+}
