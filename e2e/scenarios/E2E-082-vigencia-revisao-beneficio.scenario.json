@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
   "id": "E2E-082",
-  "title": "Revisão da competência no catálogo do município: tipo de vigência, erros no campo, \"Editar revisão\" com a competência em uso e BPC sem ação",
-  "description": "HU #11817 (plano 04, parte do catálogo): o Master define \"Do benefício (ciclo fixo)\" dia 1 mês 3 numa competência municipal (CA02), recebe no campo os 422 de meses obrigatórios (CA04) e de antecedência fora de 1–365 (CA05), corrige a revisão de competência em uso sem liberar \"Editar\" e vê o valor anterior no histórico (CA06); no BPC vê o resumo e nenhuma ação de revisão (CA11). Massa do seeder do plano 06 (benefício municipal …000011817201); nenhum dado pessoal. O plano 05 amplia este cenário com o prontuário.",
-  "feature_slug": "11817-vigencia-04-client-catalogo",
+  "title": "Revisão do benefício: tipo de vigência no catálogo do município (erros no campo, \"Editar revisão\" em uso, BPC sem ação) e no prontuário (entrada e próxima revisão, vencimento do Bolsa Família)",
+  "description": "HU #11817 (plano 04, parte do catálogo): o Master define \"Do benefício (ciclo fixo)\" dia 1 mês 3 numa competência municipal (CA02), recebe no campo os 422 de meses obrigatórios (CA04) e de antecedência fora de 1–365 (CA05), corrige a revisão de competência em uso sem liberar \"Editar\" e vê o valor anterior no histórico (CA06); no BPC vê o resumo e nenhuma ação de revisão (CA11). Massa do seeder do plano 06 (benefício municipal …000011817201); nenhum dado pessoal. Plano 05: no prontuário, o registro do BPC da família Santos mostra \"Entrada: 10/01/2026 · Próxima revisão: 10/01/2028\" (CA03); na família Lima o técnico informa o vencimento da revisão do Bolsa Família e o \"Recebe\" segue sem ação (CA08); a família sem Bolsa Família não vê a linha nem a ação (CA10).",
+  "feature_slug": "11817-vigencia-05-client-prontuario",
   "ac_refs": [
     "AC-001",
-    "AC-002",
-    "AC-003",
     "AC-004",
-    "AC-005"
+    "AC-006",
+    "AC-007"
   ],
   "priority": "P1",
   "tags": [
     "client",
     "beneficios",
     "catalogo-beneficios",
-    "vigencia-revisao"
+    "vigencia-revisao",
+    "prontuario"
   ],
   "preconditions": {
     "base_url_env": "CLIENT_BASE_URL",
@@ -38,14 +38,16 @@
       "Massa do seeder da #11817 (plano 06): benefício municipal 00000000-0000-4000-8000-000011817201 do tenant do Master, com uma competência aberta, EM USO (concessão registrada) e revisão none/60",
       "BPC nacional 00000000-0000-4000-8000-000011726001 (massa da #11726) com competência aberta",
       "Master com municipal-benefits.update e municipal-benefits.view-activity",
-      "Cada variante altera a revisão da competência: reaplicar o seeder antes de cada rodada"
+      "Cada variante altera a revisão da competência: reaplicar o seeder antes de cada rodada",
+      "Famílias da massa do plano 06 no tenant do Master, referenciadas na unidade E2E CRAS Revisão 11817: F1 …000011817001 (Santos — BPC E2E 11817 de outro órgão, recebe desde 10/01/2026; BPC com revisão \"Da entrada\" 24 meses), F5 …000011817005 (Lima — receives_pbf = true, sem data informada), F7 …000011817007 (Sem PBF — receives_pbf = false)",
+      "O seeder apaga family_pbf_review_dates das famílias da massa a cada rodada"
     ]
   },
   "data": {},
   "variants": [
     {
       "name": "happy_path",
-      "title": "Ciclo fixo dia 1 mês 3 ⇒ \"Do benefício · todo 01/03\" (CA02, parte do catálogo)",
+      "title": "Ciclo fixo dia 1 mês 3 ⇒ \"Do benefício · todo 01/03\" (CA02, parte do catálogo) + prontuário: BPC da família Santos com entrada e próxima revisão (CA03)",
       "as_user": "master",
       "steps": [
         {
@@ -146,6 +148,33 @@
           "action": "wait",
           "timeout_ms": 1500,
           "note": "PATCH …/review e recarga do detalhe e do histórico"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011817001?tab=ingresso"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefits-block\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "abas do prontuário montadas"
         }
       ],
       "assertions": [
@@ -166,6 +195,15 @@
           },
           "value": "Do benefício · todo 01/03 · aviso 60 dias antes",
           "note": "CA02"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-card\"]:visible:has-text(\"BPC E2E 11817\") [data-testid=\"benefit-review-line\"]"
+          },
+          "value": "Entrada: 10/01/2026 · Próxima revisão: 10/01/2028",
+          "note": "CA03"
         }
       ]
     },
@@ -299,7 +337,7 @@
     },
     {
       "name": "edge_case",
-      "title": "Competência em uso: \"Editar\" indisponível; \"Da entrada\" 12 e o histórico com o valor anterior (CA06)",
+      "title": "Competência em uso: \"Editar\" indisponível; \"Da entrada\" 12 e o histórico com o valor anterior (CA06) + prontuário: família Lima informa o vencimento do Bolsa Família; \"Recebe\" sem ação (CA08)",
       "as_user": "master",
       "steps": [
         {
@@ -399,6 +437,83 @@
             "by": "testid",
             "value": "benefit-history-change"
           }
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011817005?tab=ingresso"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefits-block\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "abas do prontuário montadas"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"pbf-review-action\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "pbf-review-dialog"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "#pbf-review-due-on"
+          },
+          "note": "abre o calendário (mês corrente)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[aria-label=\"Next page\"]"
+          },
+          "note": "mês seguinte — data futura (RN12)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-reka-calendar-cell-trigger]:not([data-outside-view]):text-is(\"15\")"
+          },
+          "note": "dia 15 do mês seguinte"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "pbf-review-save"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "POST …/pbf-review-dates e recarga do bloco"
         }
       ],
       "assertions": [
@@ -443,6 +558,41 @@
           },
           "value": "Meses entre revisões",
           "note": "CA06: meses — (vazio) → 12"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "pbf-review-dialog"
+          },
+          "value": 0,
+          "note": "diálogo fecha após o 201"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"pbf-review-value\"]:visible"
+          },
+          "value": "— informado pelo técnico",
+          "note": "CA08: origem informada (a data exata 15/05/2027 está no Vitest e no playwright-cli)"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefits-pbf-value\"]:visible"
+          },
+          "value": "Recebe"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"social-program-pbf-row\"]:visible button"
+          },
+          "value": 0,
+          "note": "CA08: o \"Recebe\" continua sem ação"
         }
       ]
     },
@@ -528,9 +678,106 @@
           "value": 0
         }
       ]
+    },
+    {
+      "name": "empty_state",
+      "title": "Família sem Bolsa Família: sem linha de vencimento e sem \"Informar vencimento\" (CA10 — a evidência é a ausência)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011817007?tab=ingresso"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefits-block\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "abas do prontuário montadas"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefits-pbf-value\"]:visible"
+          },
+          "value": "Não recebe"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"pbf-review-row\"]:visible"
+          },
+          "value": 0,
+          "note": "CA10: sem linha de vencimento"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"pbf-review-action\"]:visible"
+          },
+          "value": 0,
+          "note": "CA10: sem ação"
+        }
+      ]
     }
-  ],
-  "not_applicable": {
-    "empty_state": "Toda competência tem revisão (default none/60 da migration); não há estado vazio da seção."
-  }
+  ]
 }
