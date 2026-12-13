@@ -1,0 +1,536 @@
+{
+  "schema_version": 1,
+  "id": "E2E-082",
+  "title": "Revisão da competência no catálogo do município: tipo de vigência, erros no campo, \"Editar revisão\" com a competência em uso e BPC sem ação",
+  "description": "HU #11817 (plano 04, parte do catálogo): o Master define \"Do benefício (ciclo fixo)\" dia 1 mês 3 numa competência municipal (CA02), recebe no campo os 422 de meses obrigatórios (CA04) e de antecedência fora de 1–365 (CA05), corrige a revisão de competência em uso sem liberar \"Editar\" e vê o valor anterior no histórico (CA06); no BPC vê o resumo e nenhuma ação de revisão (CA11). Massa do seeder do plano 06 (benefício municipal …000011817201); nenhum dado pessoal. O plano 05 amplia este cenário com o prontuário.",
+  "feature_slug": "11817-vigencia-04-client-catalogo",
+  "ac_refs": [
+    "AC-001",
+    "AC-002",
+    "AC-003",
+    "AC-004",
+    "AC-005"
+  ],
+  "priority": "P1",
+  "tags": [
+    "client",
+    "beneficios",
+    "catalogo-beneficios",
+    "vigencia-revisao"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "users": [
+      {
+        "role": "master",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_MASTER_CPF",
+          "password": "E2E_CLIENT_MASTER_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "Massa do seeder da #11817 (plano 06): benefício municipal 00000000-0000-4000-8000-000011817201 do tenant do Master, com uma competência aberta, EM USO (concessão registrada) e revisão none/60",
+      "BPC nacional 00000000-0000-4000-8000-000011726001 (massa da #11726) com competência aberta",
+      "Master com municipal-benefits.update e municipal-benefits.view-activity",
+      "Cada variante altera a revisão da competência: reaplicar o seeder antes de cada rodada"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Ciclo fixo dia 1 mês 3 ⇒ \"Do benefício · todo 01/03\" (CA02, parte do catálogo)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/beneficios/00000000-0000-4000-8000-000011817201"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competencies"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency-edit-review"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "edit-review-dialog"
+          }
+        },
+        {
+          "action": "select",
+          "target": {
+            "by": "testid",
+            "value": "benefit-review-type"
+          },
+          "value": "fixed_cycle"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "benefit-review-cycle-day"
+          },
+          "value": "1"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "benefit-review-cycle-month"
+          },
+          "value": "3"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "edit-review-save"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "PATCH …/review e recarga do detalhe e do histórico"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "edit-review-dialog"
+          },
+          "value": 0,
+          "note": "diálogo fecha após o 200"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency-review"
+          },
+          "value": "Do benefício · todo 01/03 · aviso 60 dias antes",
+          "note": "CA02"
+        }
+      ]
+    },
+    {
+      "name": "validation_error",
+      "title": "\"Da entrada\" sem meses e antecedência 400 ⇒ erros da API no campo (CA04, CA05)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/beneficios/00000000-0000-4000-8000-000011817201"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competencies"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency-edit-review"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "edit-review-dialog"
+          }
+        },
+        {
+          "action": "select",
+          "target": {
+            "by": "testid",
+            "value": "benefit-review-type"
+          },
+          "value": "entry"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "benefit-review-notice-days"
+          },
+          "value": "400"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "edit-review-save"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-review-interval-months-error"
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-review-interval-months-error"
+          },
+          "value": "O número de meses é obrigatório para o tipo de vigência «Da entrada».",
+          "note": "CA04"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-review-notice-days-error"
+          },
+          "value": "entre 1 e 365",
+          "note": "CA05"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "edit-review-dialog"
+          },
+          "note": "o diálogo continua aberto"
+        }
+      ]
+    },
+    {
+      "name": "edge_case",
+      "title": "Competência em uso: \"Editar\" indisponível; \"Da entrada\" 12 e o histórico com o valor anterior (CA06)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/beneficios/00000000-0000-4000-8000-000011817201"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competencies"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency-edit-review"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "edit-review-dialog"
+          }
+        },
+        {
+          "action": "select",
+          "target": {
+            "by": "testid",
+            "value": "benefit-review-type"
+          },
+          "value": "entry"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "benefit-review-interval-months"
+          },
+          "value": "12"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "edit-review-save"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "PATCH …/review e recarga do detalhe e do histórico"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-history-change"
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency-edit"
+          },
+          "value": 0,
+          "note": "regras continuam travadas com a competência em uso"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency-edit-review"
+          }
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency-review"
+          },
+          "value": "Da entrada · a cada 12 meses · aviso 60 dias antes"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-history"
+          },
+          "value": "Sem revisão periódica",
+          "note": "CA06: valor anterior do tipo de vigência"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-history"
+          },
+          "value": "Meses entre revisões",
+          "note": "CA06: meses — (vazio) → 12"
+        }
+      ]
+    },
+    {
+      "name": "forbidden",
+      "title": "BPC no catálogo: resumo visível e nenhuma ação de revisão (CA11 — a evidência é a ausência)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/beneficios/00000000-0000-4000-8000-000011726001"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competencies"
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency-review"
+          },
+          "note": "tipo de vigência e antecedência visíveis"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency-edit-review"
+          },
+          "value": 0,
+          "note": "CA11: sem \"Editar revisão\" no nacional"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency-new"
+          },
+          "value": 0
+        }
+      ]
+    }
+  ],
+  "not_applicable": {
+    "empty_state": "Toda competência tem revisão (default none/60 da migration); não há estado vazio da seção."
+  }
+}
