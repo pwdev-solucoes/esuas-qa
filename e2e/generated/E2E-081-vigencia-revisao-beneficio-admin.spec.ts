@@ -19,7 +19,7 @@ void data;
 test.describe('E2E-081 Revisão da competência nacional no Painel Global: resumo, tipo de vigência, erros no campo e "Editar revisão" com a competência em uso', () => {
   test.use({ baseURL: process.env['E2E_BASE_URL'], viewport: { width: 1440, height: 900 } });
   // Preconditions (arrange before running):
-  //   - Massa do seeder da #11817 (plano 06): benefício nacional 00000000-0000-4000-8000-000011817101 com uma competência aberta, EM USO (concessão/registro vinculado) e revisão none/60
+  //   - Massa E2EBenefitReviewSchedule11817Seeder: benefício nacional 00000000-0000-4000-8000-000011817101 ("Benefício antigo E2E 11817") com uma competência aberta, EM USO (concessão/registro vinculado) e revisão none/60
   //   - Administrador com national-benefits.update (permissions:sync + RoleSeeder)
   //   - Cada variante altera a revisão da competência: reaplicar o seeder antes de cada rodada
   //   - O calendário abre no mês corrente; o ano 2027 é escolhido pelo seletor "Ano" do DatePicker
@@ -50,12 +50,13 @@ test.describe('E2E-081 Revisão da competência nacional no Painel Global: resum
     await expect(page.getByTestId('nb-review-dialog')).toBeVisible();
     await page.getByTestId('nb-review-type').click();
     await page.getByRole('option', { name: 'Do programa', exact: true }).click();
-    await page.getByTestId('nb-review-program-ends-on').click();
+    // abre o calendário do término do programa (o data-testid do DatePicker não chega ao DOM)
+    await page.locator('button[id$="-review-program_ends_on"]').click();
     await page.getByRole('combobox', { name: 'Ano' }).click();
     await page.getByRole('option', { name: '2027', exact: true }).click();
     await page.getByRole('combobox', { name: 'Mês' }).click();
-    await page.getByRole('option', { name: 'dezembro', exact: true }).click();
-    await page.getByRole('button', { name: 'sexta-feira, 31 de dezembro de 2027', exact: true }).click();
+    await page.getByRole('option', { name: 'Dezembro', exact: true }).click();
+    await page.locator('[data-reka-calendar-cell-trigger][data-value="2027-12-31"]').click();
     await page.getByTestId('nb-review-dialog-save').click();
     // PATCH …/review e recarga do detalhe
     await page.waitForTimeout(1500);

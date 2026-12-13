@@ -35,7 +35,7 @@
       }
     ],
     "state": [
-      "Massa do seeder da #11817 (plano 06): benefício nacional 00000000-0000-4000-8000-000011817101 com uma competência aberta, EM USO (concessão/registro vinculado) e revisão none/60",
+      "Massa E2EBenefitReviewSchedule11817Seeder: benefício nacional 00000000-0000-4000-8000-000011817101 (\"Benefício antigo E2E 11817\") com uma competência aberta, EM USO (concessão/registro vinculado) e revisão none/60",
       "Administrador com national-benefits.update (permissions:sync + RoleSeeder)",
       "Cada variante altera a revisão da competência: reaplicar o seeder antes de cada rodada",
       "O calendário abre no mês corrente; o ano 2027 é escolhido pelo seletor \"Ano\" do DatePicker"
@@ -148,9 +148,10 @@
         {
           "action": "click",
           "target": {
-            "by": "testid",
-            "value": "nb-review-program-ends-on"
-          }
+            "by": "css",
+            "value": "button[id$=\"-review-program_ends_on\"]"
+          },
+          "note": "abre o calendário do término do programa (o data-testid do DatePicker não chega ao DOM)"
         },
         {
           "action": "click",
@@ -182,17 +183,15 @@
           "target": {
             "by": "role",
             "value": "option",
-            "name": "dezembro",
+            "name": "Dezembro",
             "exact": true
           }
         },
         {
           "action": "click",
           "target": {
-            "by": "role",
-            "value": "button",
-            "name": "sexta-feira, 31 de dezembro de 2027",
-            "exact": true
+            "by": "css",
+            "value": "[data-reka-calendar-cell-trigger][data-value=\"2027-12-31\"]"
           }
         },
         {
