@@ -23,6 +23,7 @@ const id = (n: number) => `00000000-0000-4000-8000-000011818${String(n).padStart
 const [SANTOS, LIMA, SANTOS_RECEBE, ROCHA, ANTONIO_MARIA, OUTRO_MUNICIPIO] = [id(1), id(2), id(3), id(5), id(7), id(8)];
 const [BPC, PE_DE_MEIA, MORADIA, PECUNIA, CARTEIRA] = [id(11), id(12), id(13), id(14), id(16)];
 const UNIT_NAME = "E2E CRAS Sugestão 11818";
+const OTHER_BPC = "00000000-0000-4000-8000-000011726001";
 
 test.use({ baseURL: BASE, viewport: { width: 1440, height: 1000 }, locale: "pt-BR" });
 test.describe.configure({ mode: "serial" });
@@ -217,7 +218,9 @@ test.describe("HU #11818 — sugestão de benefícios no prontuário (Master)", 
     expect(body).not.toContain("BPC E2E 11818");
     await expect(item(page, BPC)).toHaveCount(0);
     await expect(block(page).getByText("BPC E2E 11818", { exact: true })).toHaveCount(0);
-    await focus(page, block(page).locator('[data-testid="benefit-suggestion-item"]').first());
+    // Enquadra o ponto da lista (ordem alfabética) onde o BPC E2E 11818 estaria: antes do BPC da massa da #11726.
+    const nextBpc = item(page, OTHER_BPC);
+    await focus(page, (await nextBpc.count()) > 0 ? nextBpc : block(page).locator('[data-testid="benefit-suggestion-item"]').first());
     await shot(page, "CA04-bpc-registrado-ausente");
   });
 
