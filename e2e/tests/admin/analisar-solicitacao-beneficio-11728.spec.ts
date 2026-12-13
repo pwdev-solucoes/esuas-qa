@@ -164,7 +164,11 @@ test.describe('HU #11728 — análise da solicitação de benefício municipal (
     const funeral = page.getByTestId(`municipal-benefit-row-${FUNERAL_BENEFIT}`);
     const passe = page.getByTestId(`municipal-benefit-row-${PASSE_LIVRE_BENEFIT}`);
     await expect(funeral).toBeVisible({ timeout: 15_000 });
-    await expect(passe).toBeVisible();
+    // HU #11817: a massa de outras HUs passou de 25 municipais aprovados (1 página); o Passe livre é achado pela busca.
+    if (!(await passe.isVisible())) {
+      await page.getByTestId('municipal-benefits-search').fill('Passe livre municipal E2E');
+    }
+    await expect(passe).toBeVisible({ timeout: 15_000 });
     await expect(passe).toContainText('E2E Nome Longo');
     // A evidência é a ausência: nenhuma ação, nenhuma concessão, nenhum link para prontuário/família.
     await expect(page.getByTestId('municipal-benefits-table').locator('button:not([aria-label]), a[href*="famil"], a[href*="prontuario"]')).toHaveCount(0);
