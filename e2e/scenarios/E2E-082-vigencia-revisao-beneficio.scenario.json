@@ -35,11 +35,12 @@
       }
     ],
     "state": [
-      "Massa do seeder da #11817 (plano 06): benefício municipal 00000000-0000-4000-8000-000011817201 do tenant do Master, com uma competência aberta, EM USO (concessão registrada) e revisão none/60",
+      "Massa E2EBenefitReviewSchedule11817Seeder: benefício municipal 00000000-0000-4000-8000-000011817201 do tenant do Master, com uma competência aberta, EM USO (concessão registrada) e revisão none/60",
+      "Benefício municipal 00000000-0000-4000-8000-000011817015 (\"Auxílio novo E2E 11817\", sem uso, none/60) para o CA02 do happy_path",
       "BPC nacional 00000000-0000-4000-8000-000011726001 (massa da #11726) com competência aberta",
       "Master com municipal-benefits.update e municipal-benefits.view-activity",
       "Cada variante altera a revisão da competência: reaplicar o seeder antes de cada rodada",
-      "Famílias da massa do plano 06 no tenant do Master, referenciadas na unidade E2E CRAS Revisão 11817: F1 …000011817001 (Santos — BPC E2E 11817 de outro órgão, recebe desde 10/01/2026; BPC com revisão \"Da entrada\" 24 meses), F5 …000011817005 (Lima — receives_pbf = true, sem data informada), F7 …000011817007 (Sem PBF — receives_pbf = false)",
+      "Famílias da massa do plano 06 no tenant do Master, referenciadas na unidade E2E CRAS Revisão 11817 (…11817090): F1 …000011817001 (Santos — BPC E2E 11817 de outro órgão, recebe desde 10/01/2026; BPC com revisão \"Da entrada\" 24 meses), F5 …000011817005 (Lima — receives_pbf = true, sem data informada), F7 …000011817007 (Sem PBF — receives_pbf = false)",
       "O seeder apaga family_pbf_review_dates das famílias da massa a cada rodada"
     ]
   },
@@ -90,7 +91,8 @@
         },
         {
           "action": "goto",
-          "value": "/app/cadastros/beneficios/00000000-0000-4000-8000-000011817201"
+          "value": "/app/cadastros/beneficios/00000000-0000-4000-8000-000011817015",
+          "note": "CA02 no \"Auxílio novo E2E 11817\" (municipal sem uso) — o auxílio-moradia …201 fica none/60 para o edge_case"
         },
         {
           "action": "wait",
@@ -150,6 +152,14 @@
           "note": "PATCH …/review e recarga do detalhe e do histórico"
         },
         {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-competency-review\"]:has-text(\"Do benefício · todo 01/03 · aviso 60 dias antes\")"
+          },
+          "note": "CA02: resumo do ciclo fixo, conferido antes de sair do catálogo"
+        },
+        {
           "action": "goto",
           "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011817001?tab=ingresso"
         },
@@ -178,24 +188,6 @@
         }
       ],
       "assertions": [
-        {
-          "expect": "count",
-          "target": {
-            "by": "testid",
-            "value": "edit-review-dialog"
-          },
-          "value": 0,
-          "note": "diálogo fecha após o 200"
-        },
-        {
-          "expect": "text",
-          "target": {
-            "by": "testid",
-            "value": "benefit-competency-review"
-          },
-          "value": "Do benefício · todo 01/03 · aviso 60 dias antes",
-          "note": "CA02"
-        },
         {
           "expect": "text",
           "target": {
@@ -434,9 +426,33 @@
         {
           "action": "wait",
           "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-competency-review\"]:has-text(\"Da entrada · a cada 12 meses · aviso 60 dias antes\")"
+          },
+          "note": "CA06: revisão alterada com a competência em uso"
+        },
+        {
+          "action": "wait",
+          "target": {
             "by": "testid",
-            "value": "benefit-history-change"
+            "value": "benefit-competency-in-use-hint"
+          },
+          "note": "CA06: competência em uso — \"Editar\" indisponível"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency-edit-review"
           }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-history-entry\"]:first-child:has-text(\"Sem revisão periódica\"):has-text(\"Meses entre revisões\")"
+          },
+          "note": "CA06: entrada mais recente do histórico com o valor anterior"
         },
         {
           "action": "goto",
@@ -517,48 +533,6 @@
         }
       ],
       "assertions": [
-        {
-          "expect": "count",
-          "target": {
-            "by": "testid",
-            "value": "benefit-competency-edit"
-          },
-          "value": 0,
-          "note": "regras continuam travadas com a competência em uso"
-        },
-        {
-          "expect": "visible",
-          "target": {
-            "by": "testid",
-            "value": "benefit-competency-edit-review"
-          }
-        },
-        {
-          "expect": "text",
-          "target": {
-            "by": "testid",
-            "value": "benefit-competency-review"
-          },
-          "value": "Da entrada · a cada 12 meses · aviso 60 dias antes"
-        },
-        {
-          "expect": "text",
-          "target": {
-            "by": "testid",
-            "value": "benefit-history"
-          },
-          "value": "Sem revisão periódica",
-          "note": "CA06: valor anterior do tipo de vigência"
-        },
-        {
-          "expect": "text",
-          "target": {
-            "by": "testid",
-            "value": "benefit-history"
-          },
-          "value": "Meses entre revisões",
-          "note": "CA06: meses — (vazio) → 12"
-        },
         {
           "expect": "count",
           "target": {

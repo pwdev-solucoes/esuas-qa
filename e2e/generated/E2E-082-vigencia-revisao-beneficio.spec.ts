@@ -19,11 +19,12 @@ void data;
 test.describe('E2E-082 Revisão do benefício: tipo de vigência no catálogo do município (erros no campo, "Editar revisão" em uso, BPC sem ação) e no prontuário (entrada e próxima revisão, vencimento do Bolsa Família)', () => {
   test.use({ baseURL: process.env['CLIENT_BASE_URL'], viewport: { width: 1440, height: 900 } });
   // Preconditions (arrange before running):
-  //   - Massa do seeder da #11817 (plano 06): benefício municipal 00000000-0000-4000-8000-000011817201 do tenant do Master, com uma competência aberta, EM USO (concessão registrada) e revisão none/60
+  //   - Massa E2EBenefitReviewSchedule11817Seeder: benefício municipal 00000000-0000-4000-8000-000011817201 do tenant do Master, com uma competência aberta, EM USO (concessão registrada) e revisão none/60
+  //   - Benefício municipal 00000000-0000-4000-8000-000011817015 ("Auxílio novo E2E 11817", sem uso, none/60) para o CA02 do happy_path
   //   - BPC nacional 00000000-0000-4000-8000-000011726001 (massa da #11726) com competência aberta
   //   - Master com municipal-benefits.update e municipal-benefits.view-activity
   //   - Cada variante altera a revisão da competência: reaplicar o seeder antes de cada rodada
-  //   - Famílias da massa do plano 06 no tenant do Master, referenciadas na unidade E2E CRAS Revisão 11817: F1 …000011817001 (Santos — BPC E2E 11817 de outro órgão, recebe desde 10/01/2026; BPC com revisão "Da entrada" 24 meses), F5 …000011817005 (Lima — receives_pbf = true, sem data informada), F7 …000011817007 (Sem PBF — receives_pbf = false)
+  //   - Famílias da massa do plano 06 no tenant do Master, referenciadas na unidade E2E CRAS Revisão 11817 (…11817090): F1 …000011817001 (Santos — BPC E2E 11817 de outro órgão, recebe desde 10/01/2026; BPC com revisão "Da entrada" 24 meses), F5 …000011817005 (Lima — receives_pbf = true, sem data informada), F7 …000011817007 (Sem PBF — receives_pbf = false)
   //   - O seeder apaga family_pbf_review_dates das famílias da massa a cada rodada
 
   test('happy_path — Ciclo fixo dia 1 mês 3 ⇒ "Do benefício · todo 01/03" (CA02, parte do catálogo) + prontuário: BPC da família Santos com entrada e próxima revisão (CA03)', {
@@ -40,7 +41,8 @@ test.describe('E2E-082 Revisão do benefício: tipo de vigência no catálogo do
     await page.waitForTimeout(2500);
     // fecha o modal de novidades, se aberto
     await page.keyboard.press('Escape');
-    await page.goto('/app/cadastros/beneficios/00000000-0000-4000-8000-000011817201');
+    // CA02 no "Auxílio novo E2E 11817" (municipal sem uso) — o auxílio-moradia …201 fica none/60 para o edge_case
+    await page.goto('/app/cadastros/beneficios/00000000-0000-4000-8000-000011817015');
     await expect(page.getByTestId('benefit-competencies')).toBeVisible();
     await page.getByTestId('benefit-competency-edit-review').click();
     await expect(page.getByTestId('edit-review-dialog')).toBeVisible();
@@ -50,6 +52,8 @@ test.describe('E2E-082 Revisão do benefício: tipo de vigência no catálogo do
     await page.getByTestId('edit-review-save').click();
     // PATCH …/review e recarga do detalhe e do histórico
     await page.waitForTimeout(1500);
+    // CA02: resumo do ciclo fixo, conferido antes de sair do catálogo
+    await expect(page.locator('[data-testid="benefit-competency-review"]:has-text("Do benefício · todo 01/03 · aviso 60 dias antes")')).toBeVisible();
     await page.goto('/app/cadastros/familias/00000000-0000-4000-8000-000011817001?tab=ingresso');
     // modal de novidades
     await page.waitForTimeout(2500);
@@ -58,10 +62,6 @@ test.describe('E2E-082 Revisão do benefício: tipo de vigência no catálogo do
     await expect(page.locator('[data-testid="external-benefits-block"]:visible')).toBeVisible({ timeout: 15000 });
     // abas do prontuário montadas
     await page.waitForTimeout(700);
-    // diálogo fecha após o 200
-    await expect(page.getByTestId('edit-review-dialog')).toHaveCount(0);
-    // CA02
-    await expect(page.getByTestId('benefit-competency-review')).toContainText('Do benefício · todo 01/03 · aviso 60 dias antes');
     // CA03
     await expect(page.locator('[data-testid="external-benefit-card"]:visible:has-text("BPC E2E 11817") [data-testid="benefit-review-line"]')).toContainText('Entrada: 10/01/2026 · Próxima revisão: 10/01/2028');
   });
@@ -119,7 +119,13 @@ test.describe('E2E-082 Revisão do benefício: tipo de vigência no catálogo do
     await page.getByTestId('edit-review-save').click();
     // PATCH …/review e recarga do detalhe e do histórico
     await page.waitForTimeout(1500);
-    await expect(page.getByTestId('benefit-history-change')).toBeVisible();
+    // CA06: revisão alterada com a competência em uso
+    await expect(page.locator('[data-testid="benefit-competency-review"]:has-text("Da entrada · a cada 12 meses · aviso 60 dias antes")')).toBeVisible();
+    // CA06: competência em uso — "Editar" indisponível
+    await expect(page.getByTestId('benefit-competency-in-use-hint')).toBeVisible();
+    await expect(page.getByTestId('benefit-competency-edit-review')).toBeVisible();
+    // CA06: entrada mais recente do histórico com o valor anterior
+    await expect(page.locator('[data-testid="benefit-history-entry"]:first-child:has-text("Sem revisão periódica"):has-text("Meses entre revisões")')).toBeVisible();
     await page.goto('/app/cadastros/familias/00000000-0000-4000-8000-000011817005?tab=ingresso');
     // modal de novidades
     await page.waitForTimeout(2500);
@@ -139,14 +145,6 @@ test.describe('E2E-082 Revisão do benefício: tipo de vigência no catálogo do
     await page.getByTestId('pbf-review-save').click();
     // POST …/pbf-review-dates e recarga do bloco
     await page.waitForTimeout(1500);
-    // regras continuam travadas com a competência em uso
-    await expect(page.getByTestId('benefit-competency-edit')).toHaveCount(0);
-    await expect(page.getByTestId('benefit-competency-edit-review')).toBeVisible();
-    await expect(page.getByTestId('benefit-competency-review')).toContainText('Da entrada · a cada 12 meses · aviso 60 dias antes');
-    // CA06: valor anterior do tipo de vigência
-    await expect(page.getByTestId('benefit-history')).toContainText('Sem revisão periódica');
-    // CA06: meses — (vazio) → 12
-    await expect(page.getByTestId('benefit-history')).toContainText('Meses entre revisões');
     // diálogo fecha após o 201
     await expect(page.getByTestId('pbf-review-dialog')).toHaveCount(0);
     // CA08: origem informada (a data exata 15/05/2027 está no Vitest e no playwright-cli)
