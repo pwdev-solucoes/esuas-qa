@@ -120,9 +120,10 @@
           "action": "wait",
           "target": {
             "by": "css",
-            "value": "[data-testid=\"benefit-review-row\"]"
+            "value": "[data-testid=\"benefit-review-row\"]:first-child"
           },
-          "timeout_ms": 15000
+          "timeout_ms": 15000,
+          "note": "primeira linha da relação (a espera numa lista inteira violaria o modo estrito do Playwright)"
         },
         {
           "action": "press",

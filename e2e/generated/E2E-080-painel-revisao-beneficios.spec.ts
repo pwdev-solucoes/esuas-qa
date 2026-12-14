@@ -44,7 +44,8 @@ test.describe('E2E-080 Painel de Revisão de Benefícios: quadro de vigência pr
     // fecha o modal de novidades, se aberto
     await page.keyboard.press('Escape');
     await expect(page.locator('[data-testid="benefit-expiring-board"]')).toBeVisible({ timeout: 15000 });
-    await expect(page.locator('[data-testid="benefit-review-row"]')).toBeVisible({ timeout: 15000 });
+    // primeira linha da relação (a espera numa lista inteira violaria o modo estrito do Playwright)
+    await expect(page.locator('[data-testid="benefit-review-row"]:first-child')).toBeVisible({ timeout: 15000 });
     // abre o registro da primeira linha (a mais vencida)
     await page.locator('[data-testid="benefit-review-row"]:first-child').press('Enter');
     // prontuário aberto com o registro na URL
