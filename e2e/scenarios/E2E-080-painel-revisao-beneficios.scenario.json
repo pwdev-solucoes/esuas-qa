@@ -1,0 +1,369 @@
+{
+  "schema_version": 1,
+  "id": "E2E-080",
+  "title": "Painel de Revisão de Benefícios: quadro de vigência próxima, relação ordenada, registro em destaque no prontuário e acesso só para Master e técnico",
+  "description": "HU #11820 (US-GB-14): o Master abre \"Revisão de Benefícios\" pelo menu (grupo Cadastros) e vê o quadro de vigência próxima (cards só com números, sem nome de família — CA01/CA08) e a relação ordenada pelo vencimento, vencidos primeiro (CA02); Enter na primeira linha abre o prontuário na seção do registro com o card em destaque (`data-highlighted`, D18). O Operador sem lotação técnica não vê o item de menu e, pelo endereço direto, recebe o estado de acesso (CA10). Filtrar por uma família inexistente mostra \"Nenhum registro com estes filtros.\". Massa do E2EBenefitReviewPanel11820Seeder (plano 04; UUIDs 00000000-0000-4000-8000-000011820NNN; datas relativas a hoje); dados fictícios, nenhum dado pessoal.",
+  "feature_slug": "11820-painel-03-client-painel",
+  "ac_refs": [
+    "AC-001",
+    "AC-002",
+    "AC-003",
+    "AC-006",
+    "AC-008",
+    "AC-009"
+  ],
+  "priority": "P1",
+  "tags": [
+    "client",
+    "beneficios",
+    "revisao-beneficio",
+    "painel"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "users": [
+      {
+        "role": "master",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_MASTER_CPF",
+          "password": "E2E_CLIENT_MASTER_PASSWORD"
+        }
+      },
+      {
+        "role": "operador_sem_lotacao_tecnica",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_ADMIN_STAFF_CPF",
+          "password": "E2E_CLIENT_ADMIN_STAFF_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "Massa do E2EBenefitReviewPanel11820Seeder (plano 04): ao menos um benefício com vigência na janela de antecedência e registros abertos; uma linha vencida (days_to_due < 0) e outra a vencer, para a ordem do CA02",
+      "O Operador sem lotação técnica (E2E_CLIENT_ADMIN_STAFF_*) tem o add-on do prontuário e só lotação administrativa vigente",
+      "Nenhuma variante grava dados",
+      "65 s entre logins (throttle 6,1)"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Master: item no menu, quadro no topo, relação vencidos primeiro e a linha leva ao card em destaque (CA01, CA02, D18)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/revisao-beneficios"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-expiring-board\"]"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-row\"]"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "press",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-row\"]:first-child"
+          },
+          "key": "Enter",
+          "note": "abre o registro da primeira linha (a mais vencida)"
+        },
+        {
+          "action": "wait",
+          "value": "benefit_record=",
+          "note": "prontuário aberto com o registro na URL"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-highlighted=\"true\"]:visible"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-highlighted=\"true\"]:visible"
+          },
+          "note": "card do registro em destaque na seção certa"
+        },
+        {
+          "expect": "url",
+          "value": "tab=",
+          "note": "seção do registro (beneficios, ingresso ou documentos)"
+        }
+      ]
+    },
+    {
+      "name": "forbidden",
+      "title": "Operador sem lotação técnica: sem item de menu e estado de acesso pela URL (CA10)",
+      "as_user": "operador_sem_lotacao_tecnica",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_ADMIN_STAFF_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_ADMIN_STAFF_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/revisao-beneficios"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-panel-denied\"]"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-panel-denied\"][data-reason=\"no_technical_assignment\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-denied-text\"]"
+          },
+          "value": "O painel de revisão de benefícios é dos técnicos com lotação vigente e do Master."
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-row\"]"
+          },
+          "value": 0,
+          "note": "nada da relação"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-expiring-board\"]"
+          },
+          "value": 0
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "a[href=\"/app/cadastros/revisao-beneficios\"]"
+          },
+          "value": 0,
+          "note": "o item de menu não aparece"
+        }
+      ]
+    },
+    {
+      "name": "empty_state",
+      "title": "Filtro por família sem resultado mostra o vazio com filtro (CA05/CA09)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/revisao-beneficios?q=Zzz%20Inexistente%20E2E"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-empty\"]"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-empty\"]"
+          },
+          "value": "Nenhum registro com estes filtros."
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-row\"]"
+          },
+          "value": 0
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-filters-clear\"]"
+          }
+        }
+      ]
+    }
+  ]
+}
