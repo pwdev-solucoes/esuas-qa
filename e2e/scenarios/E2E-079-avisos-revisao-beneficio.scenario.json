@@ -1,0 +1,606 @@
+{
+  "schema_version": 1,
+  "id": "E2E-079",
+  "title": "Avisos de revisão do benefício no prontuário: selo no topo, painel na seção Benefícios, registrar revisão e sensível invisível",
+  "description": "HU #11819: o Master abre o prontuário da família Santos (…11819001) e vê \"Benefícios a revisar: 1\" no topo (CA01); o selo leva à seção Benefícios, onde o painel \"Revisão de benefícios\" mostra \"Revisar se a família ainda atende aos critérios de BPC E2E 11819 — revisão em …\" (CA01); registra a revisão \"Mantém\" no CRAS da revisão e o aviso sai, com selo e painel sumindo (CA05). Na família Costa (…006, Bolsa Família) o diálogo não oferece \"Encerra\" e exige a nova data de vencimento; sem data nem unidade o formulário mostra os erros nos campos (CA08). O técnico do CRAS Centro na família Prado (…008) não vê o benefício sensível registrado pelo CREAS nem ele é contado (CA11). Família Neves (…007): nenhum aviso, sem selo e sem painel (CA10). Massa do E2EBenefitReviewWarnings11819Seeder (plano 05; datas relativas a hoje; reaplicar antes de cada rodada); dados fictícios, nenhum dado pessoal.",
+  "feature_slug": "11819-avisos-04-client",
+  "ac_refs": [
+    "AC-001",
+    "AC-002",
+    "AC-003",
+    "AC-005",
+    "AC-006"
+  ],
+  "priority": "P1",
+  "tags": [
+    "client",
+    "beneficios",
+    "revisao-beneficio"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "users": [
+      {
+        "role": "master",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_MASTER_CPF",
+          "password": "E2E_CLIENT_MASTER_PASSWORD"
+        }
+      },
+      {
+        "role": "tecnico_cras",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_OPERADOR_CPF",
+          "password": "E2E_CLIENT_OPERADOR_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "Massa do E2EBenefitReviewWarnings11819Seeder (plano 05): unidade E2E CRAS Revisão 11819; família Santos (…11819001) com o BPC E2E 11819 de outro órgão recebendo, revisão próxima (único aviso, total 1); Costa (…006) com Bolsa Família e vencimento informado a hoje + 50 dias; Neves (…007) sem nenhum aviso; Prado (…008) com benefício sensível registrado pelo CREAS e com aviso, referenciada no CRAS Centro",
+      "Master do tenant E2E lotável na unidade E2E CRAS Revisão 11819; o técnico do CRAS Centro é o usuário operador do tenant E2E, sem acompanhamento vigente da família Prado",
+      "happy_path grava uma revisão \"Mantém\" no BPC da família Santos; reaplicar o seeder antes de nova rodada. As demais variantes não gravam",
+      "65 s entre logins (throttle 6,1)"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Selo no topo leva ao painel; registrar \"Mantém\" tira o aviso, o selo e o painel (CA01, CA05)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011819001"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"family-record-cover\"]"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "avisos de revisão carregados (um request por abertura)"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"cover-benefit-reviews\"]"
+          },
+          "timeout_ms": 10000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"cover-benefit-reviews\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-panel\"]:visible"
+          },
+          "timeout_ms": 10000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-panel\"]:visible [data-testid=\"benefit-review-panel-item\"][data-type=\"external_benefit\"] [data-testid=\"benefit-review-panel-register\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-dialog\"]"
+          },
+          "timeout_ms": 10000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-dialog\"] [data-testid=\"benefit-review-unit\"]"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "role",
+            "value": "option",
+            "name": "E2E CRAS Revisão 11819"
+          }
+        },
+        {
+          "action": "check",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-dialog\"] [data-testid=\"benefit-review-result-keep\"]"
+          }
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-dialog\"] [data-testid=\"benefit-review-notes\"]"
+          },
+          "value": "Conferido no atendimento."
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-dialog\"] [data-testid=\"benefit-review-submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "gravação, recarga dos avisos e das seções"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "url",
+          "value": "tab=beneficios",
+          "note": "o selo levou à seção Benefícios"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-dialog\"]"
+          },
+          "value": 0,
+          "note": "diálogo fechado após 201"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"cover-benefit-reviews\"]"
+          },
+          "value": 0,
+          "note": "aviso saiu: sem selo"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-panel\"]"
+          },
+          "value": 0,
+          "note": "aviso saiu: sem painel"
+        }
+      ]
+    },
+    {
+      "name": "validation_error",
+      "title": "Bolsa Família: sem \"Encerra\", nova data de vencimento obrigatória e unidade obrigatória (CA08)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011819006?tab=beneficios"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"family-record-cover\"]"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "avisos de revisão carregados (um request por abertura)"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-panel\"]:visible"
+          },
+          "timeout_ms": 10000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-panel\"]:visible [data-testid=\"benefit-review-panel-item\"][data-type=\"pbf\"] [data-testid=\"benefit-review-panel-register\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-dialog\"]"
+          },
+          "timeout_ms": 10000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-dialog\"] [data-testid=\"benefit-review-submit\"]"
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-dialog\"] [data-testid=\"benefit-review-dialog-message\"]"
+          },
+          "value": "Revisar se a família ainda atende aos critérios de Bolsa Família",
+          "note": "texto do servidor"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-dialog\"] [data-testid=\"benefit-review-result-close\"]"
+          },
+          "value": 0,
+          "note": "Bolsa Família não oferece Encerra"
+        },
+        {
+          "expect": "checked",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-dialog\"] [data-testid=\"benefit-review-result-keep\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-dialog\"] [data-testid=\"benefit-review-next-due-error\"]"
+          },
+          "value": "Informe a nova data de vencimento."
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-dialog\"] [data-testid=\"benefit-review-unit-error\"]"
+          },
+          "value": "Selecione a unidade."
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-dialog\"]"
+          },
+          "note": "nada foi gravado: o diálogo segue aberto"
+        }
+      ]
+    },
+    {
+      "name": "forbidden",
+      "title": "Técnico do CRAS não vê nem conta o benefício sensível registrado pelo CREAS (CA11)",
+      "as_user": "tecnico_cras",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_OPERADOR_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_OPERADOR_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011819008?tab=beneficios"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"family-record-cover\"]"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "avisos de revisão carregados (um request por abertura)"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-block\"]:visible"
+          },
+          "timeout_ms": 10000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"cover-benefit-reviews\"]"
+          },
+          "value": 0,
+          "note": "o sensível não entra no total do servidor"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-panel\"]"
+          },
+          "value": 0
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-warning\"]"
+          },
+          "value": 0,
+          "note": "nem aviso, nem placeholder de registro oculto"
+        }
+      ]
+    },
+    {
+      "name": "empty_state",
+      "title": "Família sem aviso: sem selo no topo e sem painel na seção Benefícios (CA10)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011819007?tab=beneficios"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"family-record-cover\"]"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "avisos de revisão carregados (um request por abertura)"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-block\"]:visible"
+          },
+          "timeout_ms": 10000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"cover-benefit-reviews\"]"
+          },
+          "value": 0
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-panel\"]"
+          },
+          "value": 0
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-review-warning\"]"
+          },
+          "value": 0
+        }
+      ]
+    }
+  ]
+}
