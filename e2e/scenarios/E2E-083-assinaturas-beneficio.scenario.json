@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "id": "E2E-083",
+  "title": "Assinaturas da solicitação de benefício: abertura e concessão com nome, data e hora sempre visíveis; em análise, \"Aguardando desfecho\"",
+  "description": "HU #11873 (US-GB-17, plano 11873-assinaturas-01): no prontuário da família Silva, o card da solicitação concedida mostra, sem expandir, \"Solicitação aberta por … em … às …\" e \"Concessão registrada por … em … às …\" (CA01/CA03); a solicitação em análise mostra só a abertura e \"Aguardando desfecho\" (CA04). Massa E2EBenefitRequirement11877Seeder do plano 07 (UUIDs …000011877NNN); nenhum dado pessoal real.",
+  "feature_slug": "11873-assinaturas-01",
+  "ac_refs": [
+    "AC-007",
+    "AC-008"
+  ],
+  "priority": "P1",
+  "tags": [
+    "client",
+    "beneficios",
+    "prontuario",
+    "assinaturas"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "users": [
+      {
+        "role": "master",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_MASTER_CPF",
+          "password": "E2E_CLIENT_MASTER_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "Massa E2EBenefitRequirement11877Seeder (criada no plano 07 hugb-bloco2-evidencias) no tenant do Master",
+      "Família Silva 00000000-0000-4000-8000-000011877001 referenciada no CRAS Centro",
+      "Solicitação 00000000-0000-4000-8000-000011877101: \"Auxílio-moradia\" em análise, aberta por Carla",
+      "Solicitação 00000000-0000-4000-8000-000011877102: \"Auxílio-moradia\" concedida por Ana (desfecho registrado), aberta por outra pessoa",
+      "Os UUIDs acima são os que o plano 07 deve gravar; se a massa divergir, ajustar só este cenário e re-exportar"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Concedida: abertura e concessão, cada uma com nome, data e hora, com o card recolhido (CA01, CA03)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011877001?tab=beneficios",
+          "note": "família Silva da massa do plano 07"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-signatures-00000000-0000-4000-8000-000011877102\"]:visible"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-signature-opening-00000000-0000-4000-8000-000011877102"
+          },
+          "value": "Solicitação aberta por",
+          "note": "CA01: assinatura da abertura"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-signature-granted-00000000-0000-4000-8000-000011877102"
+          },
+          "value": "Concessão registrada por",
+          "note": "CA01/CA03: assinatura do desfecho, separada da data informada"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-signature-granted-00000000-0000-4000-8000-000011877102"
+          },
+          "value": " às ",
+          "note": "D05: a assinatura traz a hora"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-signature-awaiting-00000000-0000-4000-8000-000011877102"
+          },
+          "value": 0
+        }
+      ]
+    },
+    {
+      "name": "empty_state",
+      "title": "Em análise: só a abertura e \"Aguardando desfecho\" (CA04)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011877001?tab=beneficios",
+          "note": "família Silva da massa do plano 07"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-signatures-00000000-0000-4000-8000-000011877101\"]:visible"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-signature-opening-00000000-0000-4000-8000-000011877101"
+          },
+          "value": "Solicitação aberta por",
+          "note": "CA04: a abertura aparece"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-signature-awaiting-00000000-0000-4000-8000-000011877101"
+          },
+          "value": "Aguardando desfecho",
+          "note": "CA04"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-signatures-00000000-0000-4000-8000-000011877101\"] [data-kind=\"granted\"], [data-testid=\"benefit-request-signatures-00000000-0000-4000-8000-000011877101\"] [data-kind=\"not_granted\"]"
+          },
+          "value": 0,
+          "note": "CA04: sem assinatura de desfecho"
+        }
+      ]
+    }
+  ]
+}
