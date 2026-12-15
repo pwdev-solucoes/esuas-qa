@@ -1,0 +1,282 @@
+{
+  "schema_version": 1,
+  "id": "E2E-084",
+  "title": "Conselho profissional no cadastro do profissional: o Master grava \"CRESS 16ª Região nº 1234\"; conselho sem número é recusado",
+  "description": "HU #11875 (US-GB-19, plano 11875-11876-cadastros-01): no formulário do profissional municipal, o Master informa o conselho (com sugestões) e o número de registro; o detalhe mostra \"CRESS 16ª Região nº 1234\" (CA01). Conselho sem número bloqueia com \"Informe o número de registro no conselho.\" (CA03). Massa do plano 07; nenhum dado pessoal real.",
+  "feature_slug": "11875-11876-cadastros-01",
+  "ac_refs": [
+    "AC-004",
+    "AC-009"
+  ],
+  "priority": "P2",
+  "tags": [
+    "client",
+    "profissionais",
+    "conselho-profissional"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "users": [
+      {
+        "role": "master",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_MASTER_CPF",
+          "password": "E2E_CLIENT_MASTER_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "Massa do plano 07 (hugb-bloco2-evidencias) no tenant do Master",
+      "Profissional municipal 00000000-0000-4000-8000-000011875001 (assistente social) sem conselho informado",
+      "Se a massa divergir, ajustar só este cenário e re-exportar"
+    ]
+  },
+  "data": {
+    "council": "CRESS 16ª Região",
+    "council_number": "1234"
+  },
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Master informa conselho e número e o detalhe mostra \"CRESS 16ª Região nº 1234\" (CA01)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/profissionais-municipais/00000000-0000-4000-8000-000011875001/editar",
+          "note": "edição do profissional da massa"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "professional-council"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "professional-council"
+          },
+          "value": "CRESS 16ª Região"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "professional-council-number"
+          },
+          "value": "1234"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "form button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "value": "/app/cadastros/profissionais-municipais",
+          "note": "volta para a lista após salvar"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/profissionais-municipais/00000000-0000-4000-8000-000011875001",
+          "note": "detalhe do profissional"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "professional-council-registration"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "professional-council-registration"
+          },
+          "value": "CRESS 16ª Região nº 1234",
+          "note": "CA01"
+        }
+      ]
+    },
+    {
+      "name": "validation_error",
+      "title": "Conselho sem número é recusado com a mensagem do número (CA03)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/profissionais-municipais/00000000-0000-4000-8000-000011875001/editar",
+          "note": "edição do profissional da massa"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "professional-council"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "professional-council"
+          },
+          "value": "CRESS 16ª Região"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "professional-council-number"
+          },
+          "value": ""
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "form button[type=\"submit\"]"
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "professional-council-number-error"
+          },
+          "value": "Informe o número de registro no conselho.",
+          "note": "CA03"
+        },
+        {
+          "expect": "url",
+          "value": "/app/cadastros/profissionais-municipais/00000000-0000-4000-8000-000011875001/editar",
+          "note": "não sai do formulário"
+        }
+      ]
+    }
+  ]
+}
