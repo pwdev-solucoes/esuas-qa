@@ -132,8 +132,11 @@
         },
         {
           "action": "wait",
-          "value": "/app/cadastros/profissionais-municipais",
-          "note": "volta para a lista após salvar"
+          "note": "confirma o salvamento antes de sair da página (a URL de edição já contém a da lista)",
+          "target": {
+            "by": "text",
+            "value": "Profissional atualizado com sucesso."
+          }
         },
         {
           "action": "goto",

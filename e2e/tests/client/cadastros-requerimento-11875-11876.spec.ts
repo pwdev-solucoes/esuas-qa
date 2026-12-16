@@ -117,8 +117,9 @@ test.describe("HU #11875/#11876 — Master", () => {
     await tid(page, "professional-council").fill("");
     await tid(page, "professional-council-number").fill("");
     await page.locator('form button[type="submit"]').click();
-    await page.waitForURL(/\/app\/cadastros\/profissionais-municipais(\/|\?|$)/, { timeout: 15_000 });
-    expect(page.url()).not.toContain("/editar");
+    // A URL de edição já casa com a da lista: espera a confirmação do salvamento antes de conferir a saída.
+    await expect(page.getByText("Profissional atualizado com sucesso.")).toBeVisible({ timeout: 15_000 });
+    await expect(page).not.toHaveURL(/\/editar/);
     await shot(page, "11875-conselho-profissional-acceptance", "CA02-salvo-sem-conselho");
   });
 
@@ -137,7 +138,7 @@ test.describe("HU #11875/#11876 — Master", () => {
     await tid(page, "professional-council").fill(COUNCIL);
     await tid(page, "professional-council-number").fill("1234");
     await page.locator('form button[type="submit"]').click();
-    await page.waitForURL(/\/app\/cadastros\/profissionais-municipais(\/|\?|$)/, { timeout: 15_000 });
+    await expect(page.getByText("Profissional atualizado com sucesso.")).toBeVisible({ timeout: 15_000 });
     await page.goto(`/app/cadastros/profissionais-municipais/${PROFESSIONAL}`);
     await dismissPlatformUpdates(page);
     await expect(tid(page, "professional-council-registration")).toContainText(`${COUNCIL} nº 1234`, { timeout: 15_000 });

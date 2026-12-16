@@ -1,3 +1,4 @@
+import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { expect, type APIResponse, type Browser, type Page, test } from "@playwright/test";
@@ -78,6 +79,14 @@ async function api(page: Page, method: "GET" | "POST", url: string, tenantUuid =
 const tid = (page: Page, testId: string) => page.locator(`[data-testid="${testId}"]:visible`);
 
 async function loginPage(browser: Browser, cpfVar: string, pwdVar: string, tenantUuid = TENANT_UUID): Promise<Page> {
+  // Este spec loga quatro usuários seguidos: zera o rate-limiter do login quando a stack permite.
+  if (process.env.E2E_CACHE_CLEAR_CMD) {
+    try {
+      execSync(process.env.E2E_CACHE_CLEAR_CMD, { stdio: "ignore", shell: "/bin/bash" });
+    } catch {
+      // stack sem acesso ao artisan: segue e deixa o 429 aparecer.
+    }
+  }
   const page = await browser.newPage({ baseURL: BASE, viewport: { width: 1440, height: 1000 }, locale: "pt-BR" });
   await page.goto("/auth/login");
   await loginAsTenantUser(page, credential(cpfVar), credential(pwdVar), { tenantUuid });
@@ -142,9 +151,10 @@ test.describe("HU #11874/#11877 — assistente social (Ana)", () => {
     await requester.click();
     await expect(page.getByRole("option", { name: new RegExp(PEDRO) })).toBeVisible();
     await shot(page, "11874-CA01-requerente-sugerido");
+    // fecha a lista do requerente e cancela o formulário pelo botão (o Escape pode parar no select).
     await page.keyboard.press("Escape");
-    await page.keyboard.press("Escape");
-    await expect(tid(page, "benefit-request-form-sheet")).toHaveCount(0);
+    await tid(page, "benefit-request-form-sheet").getByRole("button", { name: "Cancelar" }).click();
+    await expect(page.locator('[data-testid="benefit-request-form-sheet"]')).toBeHidden({ timeout: 10_000 });
   });
 
   test("#11874 CA02 / #11877 CA03 — Maria é a requerente e Pedro o destinatário", async () => {
