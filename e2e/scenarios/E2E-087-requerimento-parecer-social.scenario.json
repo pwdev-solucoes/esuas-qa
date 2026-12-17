@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "id": "E2E-087",
+  "title": "Requerimento de benefício com parecer social em PDF: gerar na concedida e não oferecer na cancelada",
+  "description": "HU #11877 (US-GB-20, plano 11877-requerimento-02-client): na solicitação concedida da organização completa (logo, secretaria e base legal), \"Gerar requerimento em PDF\" consulta o preflight sem avisos e baixa o PDF direto, sem diálogo (CA01); a solicitação cancelada não oferece a ação (CA09). O formato do cenário não tem assert de download nem de rede: o content-type application/pdf do download é conferido pela spec manual do plano 07. Nenhum dado pessoal real.",
+  "feature_slug": "11877-requerimento-02-client",
+  "ac_refs": [
+    "AC-001",
+    "AC-003",
+    "AC-006"
+  ],
+  "priority": "P1",
+  "tags": [
+    "client",
+    "familias",
+    "beneficios",
+    "requerimento",
+    "pdf"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "users": [
+      {
+        "role": "assistente_social",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_SOCIAL_WORKER_CPF",
+          "password": "E2E_CLIENT_SOCIAL_WORKER_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "Massa E2EBenefitRequirement11877Seeder (criada no plano 07 hugb-bloco2-evidencias) no tenant E2E, organização com logo e secretaria",
+      "Família Silva 00000000-0000-4000-8000-000011877001 referenciada no CRAS Centro",
+      "Solicitação 00000000-0000-4000-8000-000011877102: \"Auxílio-moradia\" (com base legal) concedida por Ana com parecer; o preflight não devolve avisos",
+      "Solicitação 00000000-0000-4000-8000-000011877105: cancelada (can_generate_requirement = false)",
+      "assistente_social = Ana (CBO 2516-05) com lotação vigente no CRAS Centro; credenciais só por variável de ambiente",
+      "Os UUIDs acima são os que o plano 07 deve gravar (a cancelada …105 é nova); se a massa divergir, ajustar só este cenário e re-exportar"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Concedida: gera o requerimento sem avisos e baixa o PDF direto (CA01)",
+      "as_user": "assistente_social",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_SOCIAL_WORKER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_SOCIAL_WORKER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011877001?tab=beneficios",
+          "note": "família Silva da massa do plano 07"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-requirement-00000000-0000-4000-8000-000011877102\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-requirement-00000000-0000-4000-8000-000011877102"
+          },
+          "note": "preflight sem avisos ⇒ download direto"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 3000,
+          "note": "preflight + PDF (dompdf) e volta do botão ao estado inicial"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-requirement-warning"
+          },
+          "value": 0,
+          "note": "CA01: sem avisos, nenhum diálogo"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-requirement-00000000-0000-4000-8000-000011877102"
+          },
+          "value": "Gerar requerimento em PDF",
+          "note": "geração concluída: o botão voltou do \"Gerando requerimento…\""
+        },
+        {
+          "expect": "enabled",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-requirement-00000000-0000-4000-8000-000011877102"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty_state",
+      "title": "Cancelada: a ação \"Gerar requerimento em PDF\" não aparece (CA09)",
+      "as_user": "assistente_social",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_SOCIAL_WORKER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_SOCIAL_WORKER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011877001?tab=beneficios",
+          "note": "família Silva da massa do plano 07"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-00000000-0000-4000-8000-000011877105\"]:visible"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-status-00000000-0000-4000-8000-000011877105"
+          },
+          "value": "Cancelada"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-requirement-00000000-0000-4000-8000-000011877105"
+          },
+          "value": 0,
+          "note": "CA09: sem o botão na cancelada"
+        }
+      ]
+    }
+  ],
+  "not_applicable": {
+    "validation_error": "A ação não tem formulário: os avisos do preflight (secretaria, logo, base legal) não bloqueiam e são cobertos pelo Vitest do BenefitRequirementButton e pela spec manual do plano 07 (organização sem secretaria, CA07).",
+    "forbidden": "Quem não vê o benefício sensível não recebe a solicitação (a API responde 404, CA10); não há tela de negação no client para exercitar."
+  }
+}

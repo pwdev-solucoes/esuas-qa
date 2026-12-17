@@ -1,14 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { type Browser, expect, type Locator, type Page, test } from "@playwright/test";
 import { loginAsTenantUser } from "../../fixtures/tenant-auth";
 import { dismissPlatformUpdates } from "../../helpers/platform-updates";
 
 /**
  * HU #11731 — solicitação, desfecho e concessão de benefício municipal (aba "Benefícios" do prontuário). Spec MANUAL
- * no project `chromium-tenant`, 1 login do Master (`E2E_CLIENT_MASTER_CPF`/`_PASSWORD`), CA01–CA12 e CA14. Massa:
- * `E2EBenefitGrants11731Seeder` (reaplicar antes de cada rodada; datas relativas a hoje). Nenhum CPF, senha ou nome
- * real aqui. Com CAPTURE_EVIDENCE=1 grava os prints em
+ * no project `chromium-tenant`, CA01–CA12 e CA14. Dois logins: o Master (`E2E_CLIENT_MASTER_*`) solicita, renova,
+ * encerra e consulta; desde a HU #11874 conceder/não conceder é só da assistente social lotada (Master sem exceção),
+ * então o desfecho é feito por Ana (`E2E_CLIENT_SOCIAL_WORKER_*`, lotada também na unidade da massa pelo
+ * `E2EBenefitRequirement11877Seeder`) com o parecer social. Massa: `E2EBenefitGrants11731Seeder` (reaplicar antes de
+ * cada rodada; datas relativas a hoje). Nenhum CPF, senha ou nome real aqui. Com CAPTURE_EVIDENCE=1 grava os prints em
  * `e2e/reports/11731-solicitacao-concessao-beneficio-municipal-acceptance/screenshots/` (raiz do meta-repo).
  */
 
@@ -54,7 +56,16 @@ const br = (d: Date) =>
   `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
 const expectedEnd = (start: Date, months: number) => addDays(addMonthsNoOverflow(start, months), -1);
 
+const OPINION = "Parecer social fictício da regressão E2E da HU #11731.";
+
+/** Página da vez: os helpers usam `page`; `master` e `social` (assistente social) são as duas sessões. */
 let page: Page;
+let master: Page;
+let social: Page;
+async function as(p: Page): Promise<void> {
+  page = p;
+  await p.bringToFront();
+}
 
 async function shot(name: string): Promise<void> {
   if (process.env.CAPTURE_EVIDENCE !== "1") return;
@@ -118,10 +129,18 @@ async function action(kind: string, uuid: string, confirm: string, pathPart: str
   void kind;
 }
 
+/** Conceder (assistente social, #11874): preenche o parecer social obrigatório e confirma. */
 async function grant(uuid: string): Promise<void> {
-  await tid(`benefit-request-action-grant-${uuid}`).click();
+  if (!(await tid("benefit-grant-sheet").isVisible())) await tid(`benefit-request-action-grant-${uuid}`).click();
   await expect(tid("benefit-grant-sheet")).toBeVisible();
+  await tid("benefit-grant-opinion").fill(OPINION);
   await action("grant", uuid, "benefit-grant-submit", "grant");
+}
+
+/** #11874 — o Master não tem exceção: sem "Conceder"/"Não conceder" no cartão. */
+async function expectNoOutcomeActions(uuid: string): Promise<void> {
+  await expect(tid(`benefit-request-action-grant-${uuid}`)).toHaveCount(0);
+  await expect(tid(`benefit-request-action-deny-${uuid}`)).toHaveCount(0);
 }
 
 /** #11729 — chamada direta à API do client (mesma sessão do Master), para provar a recusa no servidor. */
@@ -152,20 +171,29 @@ async function pickDate(scope: Locator, label: string, day: string): Promise<voi
   await cell.click();
 }
 
+async function login(browser: Browser, cpfVar: string, pwdVar: string): Promise<Page> {
+  const p = await browser.newPage({ baseURL: BASE, viewport: { width: 1440, height: 1000 }, locale: "pt-BR" });
+  await p.goto("/auth/login");
+  await loginAsTenantUser(p, credential(cpfVar), credential(pwdVar), { tenantUuid: TENANT_UUID });
+  await dismissPlatformUpdates(p);
+  return p;
+}
+
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage({ baseURL: BASE, viewport: { width: 1440, height: 1000 }, locale: "pt-BR" });
-  await page.goto("/auth/login");
-  await loginAsTenantUser(page, credential("E2E_CLIENT_MASTER_CPF"), credential("E2E_CLIENT_MASTER_PASSWORD"), {
-    tenantUuid: TENANT_UUID,
-  });
-  await dismissPlatformUpdates(page);
+  master = await login(browser, "E2E_CLIENT_MASTER_CPF", "E2E_CLIENT_MASTER_PASSWORD");
+  social = await login(browser, "E2E_CLIENT_SOCIAL_WORKER_CPF", "E2E_CLIENT_SOCIAL_WORKER_PASSWORD");
+});
+
+test.beforeEach(async () => {
+  await as(master);
 });
 
 test.afterAll(async () => {
-  await page?.close();
+  await master?.close();
+  await social?.close();
 });
 
-test.describe("HU #11731 — solicitação, desfecho e concessão de benefício municipal (Master)", () => {
+test.describe("HU #11731 — solicitação, desfecho e concessão de benefício municipal (Master + assistente social)", () => {
   test("CA14 — sem competência na data: o benefício não é oferecido e a tela diz a data", async () => {
     await openBenefits(5);
     const date = addDays(monthStart(2), 14);
@@ -195,11 +223,15 @@ test.describe("HU #11731 — solicitação, desfecho e concessão de benefício 
     await expect(tid(`benefit-request-status-${uuid}`)).toHaveText(/Em análise/);
     await expect(tid(`benefit-request-deadline-${uuid}`)).toContainText(br(addDays(requested, 15)));
     await shot("CA01-solicitacao-prazo");
+    await expectNoOutcomeActions(uuid);
 
+    await as(social);
+    await openBenefits(5);
     await tid(`benefit-request-action-grant-${uuid}`).click();
     await expect(tid("benefit-grant-amount-fixed")).toContainText("600,00");
+    await tid("benefit-grant-opinion").fill(OPINION);
     await shot("CA01-concessao-formulario");
-    await action("grant", uuid, "benefit-grant-submit", "grant");
+    await grant(uuid);
     await expect(tid(`benefit-request-status-${uuid}`)).toHaveText(/Concedida/);
     await expect(tid(`benefit-request-amount-${uuid}`)).toContainText("600,00");
     await expect(tid(`benefit-request-starts-on-${uuid}`)).toContainText(br(today()));
@@ -239,6 +271,7 @@ test.describe("HU #11731 — solicitação, desfecho e concessão de benefício 
   });
 
   test("CA04 — concessão pontual: sem início, fim previsto nem Renovar (a evidência é a ausência)", async () => {
+    await as(social);
     await openBenefits(1);
     const uuid = id(108);
     await grant(uuid);
@@ -251,10 +284,12 @@ test.describe("HU #11731 — solicitação, desfecho e concessão de benefício 
   });
 
   test("CA05 — valor informado: sem valor a concessão não é salva e o campo diz que é obrigatório", async () => {
+    await as(social);
     await openBenefits(1);
     const uuid = id(109);
     await tid(`benefit-request-action-grant-${uuid}`).click();
     await expect(tid("benefit-grant-sheet")).toBeVisible();
+    await tid("benefit-grant-opinion").fill(OPINION);
     await tid("benefit-grant-submit").click();
     await expect(tid("benefit-grant-amount-error")).toHaveText("O valor é obrigatório para este benefício.");
     await shot("CA05-valor-obrigatorio");
@@ -267,6 +302,15 @@ test.describe("HU #11731 — solicitação, desfecho e concessão de benefício 
     await openBenefits(1);
     const uuid = id(105);
     await expect(tid(`benefit-request-overdue-${uuid}`)).toHaveText(/Em atraso/);
+    // #11874 — o Master vê a solicitação, mas não registra o desfecho: sem as ações e a API recusa com 403.
+    await expectNoOutcomeActions(uuid);
+    const denied = await api("POST", `/families/${id(1)}/benefit-requests/${uuid}/grant`, {});
+    expect(denied.status(), "Master concedendo").toBe(403);
+    expect(((await denied.json()) as { error_code?: string }).error_code).toBe("outcome_requires_social_worker");
+
+    await as(social);
+    await openBenefits(1);
+    await expect(tid(`benefit-request-overdue-${uuid}`)).toHaveText(/Em atraso/);
     await expect(tid(`benefit-request-action-grant-${uuid}`)).toBeVisible();
     await expect(tid(`benefit-request-action-deny-${uuid}`)).toBeVisible();
     await tid(`benefit-request-${uuid}`).scrollIntoViewIfNeeded();
@@ -274,6 +318,7 @@ test.describe("HU #11731 — solicitação, desfecho e concessão de benefício 
   });
 
   test("CA07 — não concessão exige motivo; com motivo passa a Não concedida", async () => {
+    await as(social);
     await openBenefits(1);
     const uuid = id(107);
     await tid(`benefit-request-action-deny-${uuid}`).click();
@@ -282,6 +327,7 @@ test.describe("HU #11731 — solicitação, desfecho e concessão de benefício 
     await expect(tid("benefit-deny-reason-error")).toBeVisible();
     await shot("CA07-motivo-obrigatorio");
     await tid("benefit-deny-reason").fill("Cenário E2E: família atendida por outro programa (fictício).");
+    await tid("benefit-deny-opinion").fill(OPINION);
     await action("deny", uuid, "benefit-deny-confirm", "deny");
     await expect(tid(`benefit-request-status-${uuid}`)).toHaveText(/Não concedida/);
     await tid(`benefit-request-${uuid}`).scrollIntoViewIfNeeded();
@@ -293,6 +339,8 @@ test.describe("HU #11731 — solicitação, desfecho e concessão de benefício 
     await fillRequest(today(), "Cesta básica E2E 11731");
     await expect(tid("benefit-request-form-sheet")).not.toContainText(/CPF|document/i);
     const uuid = await submitRequest();
+    await as(social);
+    await openBenefits(2);
     await grant(uuid);
     await expect(tid(`benefit-request-status-${uuid}`)).toHaveText(/Concedida/);
     // A aba "Família" (montada em paralelo) tem a coluna "Documentação pendente" dos integrantes, anterior à HU: a
@@ -305,6 +353,8 @@ test.describe("HU #11731 — solicitação, desfecho e concessão de benefício 
     await openBenefits(3);
     await fillRequest(today(), "Auxílio-moradia E2E 11731");
     const uuid = await submitRequest();
+    await as(social);
+    await openBenefits(3);
     await grant(uuid);
     await expect(tid(`benefit-request-status-${uuid}`)).toHaveText(/Concedida/);
     await shot("CA09-criterio-nao-bloqueia");
@@ -425,9 +475,14 @@ test.describe("HU #11731 — solicitação, desfecho e concessão de benefício 
     const [y, m, d] = grantedOn.split("-").map(Number);
     const before = new Date(y, m - 1, d);
     const after = addDays(before, 1);
+    // #11874 — corrigir o desfecho também é da assistente social: o Master recebe 403; Ana corrige.
+    const refused = await api("PUT", url, { granted_on: iso(after) });
+    expect(refused.status(), "Master corrigindo a concessão").toBe(403);
+    await as(social);
     const put = await api("PUT", url, { granted_on: iso(after) });
     expect(put.status(), "corrigir a data da concessão").toBe(200);
 
+    await as(master);
     await page.goto("/app/auditoria");
     await dismissPlatformUpdates(page);
     await expect(page.getByTestId("tenant-audit-table")).toBeVisible({ timeout: 20_000 });
