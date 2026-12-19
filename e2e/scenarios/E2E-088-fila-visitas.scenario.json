@@ -1,0 +1,444 @@
+{
+  "schema_version": 1,
+  "id": "E2E-088",
+  "title": "Fila de visitas: incluir pelo prontuário e agendar, motivo curto no cancelamento e Operador sem acesso às famílias",
+  "description": "HU #11868 (US-VIS-01, plano visitas-02-fila-client): o técnico com acesso às famílias inclui a família pelo cabeçalho do prontuário (o botão vira \"Na fila de visitas\" e a capa mostra o código de visita — CA01/CA07) e agenda a visita na fila (CA05); o cancelamento com motivo de menos de 3 caracteres é recusado na tela, com o aviso de não escrever a condição da família (CA06); o Operador sem o papel family_viewer não vê o menu Visitas e a rota leva a /403 (CA09). Roda com HOME_VISITS_ENABLED ligada. Nenhum dado pessoal real.",
+  "feature_slug": "visitas-02-fila-client",
+  "ac_refs": [
+    "AC-001",
+    "AC-002",
+    "AC-006",
+    "AC-007",
+    "AC-008"
+  ],
+  "priority": "P1",
+  "tags": [
+    "client",
+    "visitas",
+    "fila-de-visitas",
+    "prontuario"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "users": [
+      {
+        "role": "tecnico_com_acesso",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_MASTER_CPF",
+          "password": "E2E_CLIENT_MASTER_PASSWORD"
+        }
+      },
+      {
+        "role": "operador_sem_family_viewer",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_OPERADOR_CPF",
+          "password": "E2E_CLIENT_OPERADOR_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "API com HOME_VISITS_ENABLED=true (o /auth/me devolve features.home_visits = true)",
+      "Massa E2EHomeVisitsSeeder (plano 07 visitas-07-evidencias): família fictícia 00000000-0000-4000-8000-000011868001 referenciada no CRAS do técnico, FORA da fila no início do cenário",
+      "Item pendente 00000000-0000-4000-8000-000011868101 na fila (para o cancelamento), da unidade do técnico",
+      "tecnico_com_acesso: Master (home-visits.* via MASTER_RESTRICTED_GRANTS) até o plano 07 criar o Operador com family_viewer; credenciais só por variável de ambiente",
+      "operador_sem_family_viewer: Operador SEM o papel family_viewer (até o plano 07, E2E_CLIENT_OPERADOR_*)",
+      "Se a massa do plano 07 divergir destes UUIDs, ajustar só este cenário e re-exportar"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Incluir pelo prontuário e agendar a visita (CA01, CA05, CA07)",
+      "as_user": "tecnico_com_acesso",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011868001",
+          "note": "prontuário da família da massa do plano 07"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "cover-home-visit-queue"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "cover-home-visit-queue"
+          },
+          "note": "POST /client/home-visits com family_uuid"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "cover-home-visit-open-item"
+          },
+          "timeout_ms": 10000,
+          "note": "o botão vira \"Na fila de visitas\""
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "cover-home-visit-open-item"
+          },
+          "note": "abre a fila com ?item= do item criado"
+        },
+        {
+          "action": "wait",
+          "value": "/app/visitas"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid^=\"home-visit-schedule-\"]"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "tr.bg-primary\\/5 [data-testid^=\"home-visit-schedule-\"]"
+          },
+          "note": "Agendar na linha destacada (o item recém-incluído)"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "schedule-home-visit-date"
+          },
+          "value": "2027-12-31"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "schedule-home-visit-responsible"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[role=\"option\"] >> nth=0"
+          },
+          "note": "primeiro técnico com lotação vigente na unidade"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "schedule-home-visit-submit"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2000,
+          "note": "PATCH /schedule e atualização da linha"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "schedule-home-visit-sheet"
+          },
+          "value": 0,
+          "note": "o sheet fechou"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "tr.bg-primary\\/5 [data-testid^=\"home-visit-scheduled-for-\"]"
+          },
+          "note": "CA05: a linha mostra a data agendada"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "tr.bg-primary\\/5 [data-testid^=\"home-visit-status-\"]"
+          },
+          "value": "Agendada"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "tr.bg-primary\\/5 [data-testid=\"visit-code-value\"]"
+          },
+          "note": "CA07: código de visita formatado"
+        }
+      ]
+    },
+    {
+      "name": "validation_error",
+      "title": "Cancelar com motivo de menos de 3 caracteres é recusado, com o aviso de privacidade (CA06)",
+      "as_user": "tecnico_com_acesso",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/visitas",
+          "note": "fila de visitas"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-cancel-00000000-0000-4000-8000-000011868101"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-cancel-00000000-0000-4000-8000-000011868101"
+          }
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "cancel-home-visit-reason"
+          },
+          "value": "ab"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "cancel-home-visit-confirm"
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "cancel-home-visit-warning"
+          },
+          "value": "Não escreva a condição da família no motivo."
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "cancel-home-visit-error"
+          }
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "cancel-home-visit-error"
+          },
+          "value": "pelo menos 3 caracteres"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-row-00000000-0000-4000-8000-000011868101"
+          },
+          "note": "o item continua na lista"
+        }
+      ]
+    },
+    {
+      "name": "forbidden",
+      "title": "Operador sem family_viewer: sem menu Visitas e a rota leva a /403 (CA09)",
+      "as_user": "operador_sem_family_viewer",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_OPERADOR_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_OPERADOR_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1000,
+          "note": "menu renderizado"
+        },
+        {
+          "action": "goto",
+          "value": "/app/visitas",
+          "note": "acesso direto pela URL"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "url",
+          "value": "/403"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "home-visits-queue-page"
+          },
+          "value": 0
+        }
+      ]
+    }
+  ],
+  "not_applicable": {
+    "empty_state": "A fila vazia depende do estado da massa compartilhada pelos cenários E2E-088…091; o estado vazio é coberto pelo Vitest do HomeVisitQueueTable/HomeVisitsQueuePage."
+  }
+}
