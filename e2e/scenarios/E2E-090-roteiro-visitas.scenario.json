@@ -1,0 +1,421 @@
+{
+  "schema_version": 1,
+  "id": "E2E-090",
+  "title": "Roteiro de visitas: selecionar na fila, montar o roteiro e ver o aviso de rota não calculada",
+  "description": "HU #11870 (US-VIS-03, plano visitas-04-lote-roteiro-client): o técnico seleciona itens na fila, monta o roteiro (data, partida e responsável) e chega à tela do roteiro com o mapa do módulo, as paradas numeradas e a lista sem localização (CA01, CA03); com ROUTING_DRIVER=null o roteiro é salvo sem traçado e a tela mostra \"Cálculo de rota indisponível nesta organização.\" (CA08). Nenhum dado pessoal real.",
+  "feature_slug": "visitas-04-lote-roteiro-client",
+  "ac_refs": [
+    "AC-005",
+    "AC-006",
+    "AC-011",
+    "AC-013"
+  ],
+  "priority": "P1",
+  "tags": [
+    "client",
+    "visitas",
+    "roteiro"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "users": [
+      {
+        "role": "tecnico_com_acesso",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_MASTER_CPF",
+          "password": "E2E_CLIENT_MASTER_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "API com HOME_VISITS_ENABLED=true e ROUTING_DRIVER=null (sem traçado — CA08)",
+      "Massa E2EHomeVisitsSeeder (plano 07): itens pendentes 00000000-0000-4000-8000-000011868102 (família localizada) e 00000000-0000-4000-8000-000011868103 (família sem localização) fora de roteiro, na unidade do técnico, que tem endereço localizado e um técnico com lotação vigente",
+      "tecnico_com_acesso: Master até o plano 07 criar o Operador com family_viewer",
+      "As duas variantes montam roteiros em datas diferentes; o item localizado sai do roteiro anterior só se a data dele já passou (D03) — o plano 07 deve recriar a massa entre as variantes ou usar itens distintos",
+      "Se a massa do plano 07 divergir destes UUIDs, ajustar só este cenário e re-exportar"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Selecionar itens, montar o roteiro e abrir a tela do roteiro (CA01, CA03)",
+      "as_user": "tecnico_com_acesso",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/visitas",
+          "note": "fila de visitas"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-select-00000000-0000-4000-8000-000011868102"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-select-00000000-0000-4000-8000-000011868102"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-select-00000000-0000-4000-8000-000011868103"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-build-route"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "build-route-sheet"
+          },
+          "timeout_ms": 10000
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "build-route-date"
+          },
+          "value": "2027-12-30"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "build-route-unit"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[role=\"option\"] >> nth=0"
+          },
+          "note": "unidade de partida"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "carrega os responsáveis da unidade"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "build-route-responsible"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[role=\"option\"] >> nth=0"
+          },
+          "note": "primeiro técnico com lotação vigente"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "build-route-submit"
+          },
+          "note": "POST /client/home-visit-routes"
+        },
+        {
+          "action": "wait",
+          "value": "/app/visitas/roteiros/"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "route-stop-1"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-route-map"
+          }
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"route-stop-1\"] [data-testid=\"route-stop-number\"]"
+          },
+          "value": "1"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "route-unlocated"
+          },
+          "note": "CA03: família sem localização na lista à parte"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "route-unlocated-address"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty_state",
+      "title": "Roteiro sem rota calculada (ROUTING_DRIVER=null): aviso e paradas na ordem (CA08)",
+      "as_user": "tecnico_com_acesso",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/visitas",
+          "note": "fila de visitas"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-select-00000000-0000-4000-8000-000011868102"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-select-00000000-0000-4000-8000-000011868102"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-build-route"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "build-route-sheet"
+          },
+          "timeout_ms": 10000
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "build-route-date"
+          },
+          "value": "2027-12-31"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "build-route-unit"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[role=\"option\"] >> nth=0"
+          },
+          "note": "unidade de partida"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "carrega os responsáveis da unidade"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "build-route-responsible"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[role=\"option\"] >> nth=0"
+          },
+          "note": "primeiro técnico com lotação vigente"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "build-route-submit"
+          },
+          "note": "POST /client/home-visit-routes"
+        },
+        {
+          "action": "wait",
+          "value": "/app/visitas/roteiros/"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-route-status"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-route-status"
+          },
+          "value": "Cálculo de rota indisponível nesta organização."
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-route-distance"
+          },
+          "value": 0,
+          "note": "P09: sem distância quando o provedor não devolve"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "route-stop-1"
+          }
+        }
+      ]
+    }
+  ],
+  "not_applicable": {
+    "forbidden": "A ausência de home-visits.index (rota → /403) já é coberta pelo E2E-088 forbidden; a parada restrita (D12) pelo Vitest do RouteStopsList (AC-010).",
+    "validation_error": "Partida sem localização (unit_without_location) depende de unidade sem POINT na massa; coberta pelo Vitest do useHomeVisitRoute/HomeVisitsQueuePage (AC-008)."
+  }
+}
