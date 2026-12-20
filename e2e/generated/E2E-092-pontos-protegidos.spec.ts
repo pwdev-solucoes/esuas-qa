@@ -23,15 +23,15 @@ test.describe('E2E-092 Pontos protegidos da busca avançada: legenda fixa e avis
   //   - Massa do plano 07 (visitas-07-evidencias): famílias fictícias em extrema pobreza no município do tenant, com pelo menos uma célula da grade com 3 ou mais famílias e pelo menos uma família isolada numa célula (happy_path)
   //   - Massa do plano 07: famílias fictícias com trabalho infantil (child_labor) todas em células com menos de 3 famílias, para a busca sem pontos visíveis (empty_state)
   //   - Município do tenant com geometria homologada (painel pronto)
-  //   - Se a massa do plano 07 divergir, ajustar só este cenário e re-exportar
+  //   - tecnico_com_acesso: Maria (E2EHomeVisitsSeeder, E2E_CLIENT_HOME_VISITS_*), Operador com family_viewer e geo_panel_viewer, assistente social lotada no "E2E CRAS Visitas 11868" (…11868090, localizado, 1ª opção) e no "E2E CREAS Visitas 11868" (…11868091, sem localização); credenciais só por variável de ambiente
 
   test('happy_path — Busca com pontos protegidos mostra a legenda fixa e o aviso das famílias sem ponto (D08, CA01/CA02)', {
     tag: ['@P2', '@client', '@georreferenciamento', '@lgpd', '@pontos-protegidos'],
     annotation: [{ type: 'E2E', description: 'E2E-092' }, { type: 'AC', description: 'AC-008' }, { type: 'AC', description: 'AC-009' }, { type: 'AC', description: 'AC-010' }, { type: 'user', description: 'tecnico_com_acesso' }],
   }, async ({ page }) => {
     await page.goto('/auth/login');
-    await page.locator('input#cpf').fill(env('E2E_CLIENT_MASTER_CPF'));
-    await page.locator('input#password').fill(env('E2E_CLIENT_MASTER_PASSWORD'));
+    await page.locator('input#cpf').fill(env('E2E_CLIENT_HOME_VISITS_CPF'));
+    await page.locator('input#password').fill(env('E2E_CLIENT_HOME_VISITS_PASSWORD'));
     await page.locator('button[type="submit"]').click();
     // login concluído
     await page.waitForURL(new RegExp(escapeRegExp('/app')));
@@ -69,8 +69,8 @@ test.describe('E2E-092 Pontos protegidos da busca avançada: legenda fixa e avis
     annotation: [{ type: 'E2E', description: 'E2E-092' }, { type: 'AC', description: 'AC-008' }, { type: 'AC', description: 'AC-009' }, { type: 'AC', description: 'AC-010' }, { type: 'user', description: 'tecnico_com_acesso' }],
   }, async ({ page }) => {
     await page.goto('/auth/login');
-    await page.locator('input#cpf').fill(env('E2E_CLIENT_MASTER_CPF'));
-    await page.locator('input#password').fill(env('E2E_CLIENT_MASTER_PASSWORD'));
+    await page.locator('input#cpf').fill(env('E2E_CLIENT_HOME_VISITS_CPF'));
+    await page.locator('input#password').fill(env('E2E_CLIENT_HOME_VISITS_PASSWORD'));
     await page.locator('button[type="submit"]').click();
     // login concluído
     await page.waitForURL(new RegExp(escapeRegExp('/app')));

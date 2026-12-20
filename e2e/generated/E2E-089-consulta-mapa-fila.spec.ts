@@ -21,17 +21,17 @@ test.describe('E2E-089 Consulta do mapa para a fila de visitas: enviar com a uni
   // Preconditions (arrange before running):
   //   - API com HOME_VISITS_ENABLED=true (o /auth/me devolve features.home_visits = true)
   //   - Massa E2EHomeVisitsSeeder (plano 07 visitas-07-evidencias): famílias fictícias localizadas em extrema pobreza no município do tenant, fora da fila, e o município com geometria (painel pronto)
-  //   - tecnico_com_acesso: Master (geo-panel.* e home-visits.* via MASTER_RESTRICTED_GRANTS) até o plano 07 criar o Operador com geo_panel_viewer + family_viewer
-  //   - operador_so_mapa: Operador com geo_panel_viewer e SEM family_viewer — variáveis E2E_CLIENT_GEO_ONLY_* a criar no plano 07, no arquivo de exemplo de variáveis do qa
-  //   - Se a massa do plano 07 divergir, ajustar só este cenário e re-exportar
+  //   - tecnico_com_acesso: Maria (E2EHomeVisitsSeeder, E2E_CLIENT_HOME_VISITS_*), Operador com family_viewer e geo_panel_viewer, assistente social lotada no "E2E CRAS Visitas 11868" (…11868090, localizado, 1ª opção) e no "E2E CREAS Visitas 11868" (…11868091, sem localização); credenciais só por variável de ambiente
+  //   - operador_so_mapa: E2E_CLIENT_GEO_ONLY_* (E2EHomeVisitsSeeder), Operador só com geo_panel_viewer
+  //   - Reaplicar o E2EHomeVisitsSeeder antes de cada rodada: o lote só traz as famílias ainda fora da fila (…11868001 e …11868012)
 
   test('happy_path — Enviar a consulta aplicada para a fila e abrir a fila do lote (CA01–CA03, CA06)', {
     tag: ['@P1', '@client', '@visitas', '@georreferenciamento', '@lote-do-mapa'],
     annotation: [{ type: 'E2E', description: 'E2E-089' }, { type: 'AC', description: 'AC-001' }, { type: 'AC', description: 'AC-002' }, { type: 'AC', description: 'AC-004' }, { type: 'AC', description: 'AC-013' }, { type: 'user', description: 'tecnico_com_acesso' }],
   }, async ({ page }) => {
     await page.goto('/auth/login');
-    await page.locator('input#cpf').fill(env('E2E_CLIENT_MASTER_CPF'));
-    await page.locator('input#password').fill(env('E2E_CLIENT_MASTER_PASSWORD'));
+    await page.locator('input#cpf').fill(env('E2E_CLIENT_HOME_VISITS_CPF'));
+    await page.locator('input#password').fill(env('E2E_CLIENT_HOME_VISITS_PASSWORD'));
     await page.locator('button[type="submit"]').click();
     // login concluído
     await page.waitForURL(new RegExp(escapeRegExp('/app')));
@@ -104,8 +104,8 @@ test.describe('E2E-089 Consulta do mapa para a fila de visitas: enviar com a uni
     annotation: [{ type: 'E2E', description: 'E2E-089' }, { type: 'AC', description: 'AC-001' }, { type: 'AC', description: 'AC-002' }, { type: 'AC', description: 'AC-004' }, { type: 'AC', description: 'AC-013' }, { type: 'user', description: 'tecnico_com_acesso' }],
   }, async ({ page }) => {
     await page.goto('/auth/login');
-    await page.locator('input#cpf').fill(env('E2E_CLIENT_MASTER_CPF'));
-    await page.locator('input#password').fill(env('E2E_CLIENT_MASTER_PASSWORD'));
+    await page.locator('input#cpf').fill(env('E2E_CLIENT_HOME_VISITS_CPF'));
+    await page.locator('input#password').fill(env('E2E_CLIENT_HOME_VISITS_PASSWORD'));
     await page.locator('button[type="submit"]').click();
     // login concluído
     await page.waitForURL(new RegExp(escapeRegExp('/app')));

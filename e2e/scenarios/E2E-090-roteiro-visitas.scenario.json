@@ -27,17 +27,17 @@
       {
         "role": "tecnico_com_acesso",
         "credentials_env": {
-          "cpf": "E2E_CLIENT_MASTER_CPF",
-          "password": "E2E_CLIENT_MASTER_PASSWORD"
+          "cpf": "E2E_CLIENT_HOME_VISITS_CPF",
+          "password": "E2E_CLIENT_HOME_VISITS_PASSWORD"
         }
       }
     ],
     "state": [
       "API com HOME_VISITS_ENABLED=true e ROUTING_DRIVER=null (sem traçado — CA08)",
       "Massa E2EHomeVisitsSeeder (plano 07): itens pendentes 00000000-0000-4000-8000-000011868102 (família localizada) e 00000000-0000-4000-8000-000011868103 (família sem localização) fora de roteiro, na unidade do técnico, que tem endereço localizado e um técnico com lotação vigente",
-      "tecnico_com_acesso: Master até o plano 07 criar o Operador com family_viewer",
       "As duas variantes montam roteiros em datas diferentes; o item localizado sai do roteiro anterior só se a data dele já passou (D03) — o plano 07 deve recriar a massa entre as variantes ou usar itens distintos",
-      "Se a massa do plano 07 divergir destes UUIDs, ajustar só este cenário e re-exportar"
+      "tecnico_com_acesso: Maria (E2EHomeVisitsSeeder, E2E_CLIENT_HOME_VISITS_*), Operador com family_viewer e geo_panel_viewer, assistente social lotada no \"E2E CRAS Visitas 11868\" (…11868090, localizado, 1ª opção) e no \"E2E CREAS Visitas 11868\" (…11868091, sem localização); credenciais só por variável de ambiente",
+      "empty_state usa o item pendente localizado 00000000-0000-4000-8000-000011868104 (família …11868005), distinto do happy_path: o item do roteiro futuro não pode entrar em outro roteiro (D03)"
     ]
   },
   "data": {},
@@ -53,7 +53,7 @@
             "by": "css",
             "value": "input#cpf"
           },
-          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+          "value": "${env:E2E_CLIENT_HOME_VISITS_CPF}"
         },
         {
           "action": "fill",
@@ -61,7 +61,7 @@
             "by": "css",
             "value": "input#password"
           },
-          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+          "value": "${env:E2E_CLIENT_HOME_VISITS_PASSWORD}"
         },
         {
           "action": "click",
@@ -245,7 +245,7 @@
             "by": "css",
             "value": "input#cpf"
           },
-          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+          "value": "${env:E2E_CLIENT_HOME_VISITS_CPF}"
         },
         {
           "action": "fill",
@@ -253,7 +253,7 @@
             "by": "css",
             "value": "input#password"
           },
-          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+          "value": "${env:E2E_CLIENT_HOME_VISITS_PASSWORD}"
         },
         {
           "action": "click",
@@ -296,7 +296,7 @@
           "action": "wait",
           "target": {
             "by": "testid",
-            "value": "home-visit-select-00000000-0000-4000-8000-000011868102"
+            "value": "home-visit-select-00000000-0000-4000-8000-000011868104"
           },
           "timeout_ms": 15000
         },
@@ -304,7 +304,7 @@
           "action": "click",
           "target": {
             "by": "testid",
-            "value": "home-visit-select-00000000-0000-4000-8000-000011868102"
+            "value": "home-visit-select-00000000-0000-4000-8000-000011868104"
           }
         },
         {

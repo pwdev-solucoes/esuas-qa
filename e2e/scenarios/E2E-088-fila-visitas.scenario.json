@@ -29,15 +29,15 @@
       {
         "role": "tecnico_com_acesso",
         "credentials_env": {
-          "cpf": "E2E_CLIENT_MASTER_CPF",
-          "password": "E2E_CLIENT_MASTER_PASSWORD"
+          "cpf": "E2E_CLIENT_HOME_VISITS_CPF",
+          "password": "E2E_CLIENT_HOME_VISITS_PASSWORD"
         }
       },
       {
         "role": "operador_sem_family_viewer",
         "credentials_env": {
-          "cpf": "E2E_CLIENT_OPERADOR_CPF",
-          "password": "E2E_CLIENT_OPERADOR_PASSWORD"
+          "cpf": "E2E_CLIENT_NO_ADDON_CPF",
+          "password": "E2E_CLIENT_NO_ADDON_PASSWORD"
         }
       }
     ],
@@ -45,9 +45,8 @@
       "API com HOME_VISITS_ENABLED=true (o /auth/me devolve features.home_visits = true)",
       "Massa E2EHomeVisitsSeeder (plano 07 visitas-07-evidencias): família fictícia 00000000-0000-4000-8000-000011868001 referenciada no CRAS do técnico, FORA da fila no início do cenário",
       "Item pendente 00000000-0000-4000-8000-000011868101 na fila (para o cancelamento), da unidade do técnico",
-      "tecnico_com_acesso: Master (home-visits.* via MASTER_RESTRICTED_GRANTS) até o plano 07 criar o Operador com family_viewer; credenciais só por variável de ambiente",
-      "operador_sem_family_viewer: Operador SEM o papel family_viewer (até o plano 07, E2E_CLIENT_OPERADOR_*)",
-      "Se a massa do plano 07 divergir destes UUIDs, ajustar só este cenário e re-exportar"
+      "tecnico_com_acesso: Maria (E2EHomeVisitsSeeder, E2E_CLIENT_HOME_VISITS_*), Operador com family_viewer e geo_panel_viewer, assistente social lotada no \"E2E CRAS Visitas 11868\" (…11868090, localizado, 1ª opção) e no \"E2E CREAS Visitas 11868\" (…11868091, sem localização); credenciais só por variável de ambiente",
+      "operador_sem_family_viewer: E2E_CLIENT_NO_ADDON_* (E2EProntuarioSeeder) — o E2E_CLIENT_OPERADOR_* tem o add-on family_viewer"
     ]
   },
   "data": {},
@@ -63,7 +62,7 @@
             "by": "css",
             "value": "input#cpf"
           },
-          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+          "value": "${env:E2E_CLIENT_HOME_VISITS_CPF}"
         },
         {
           "action": "fill",
@@ -71,7 +70,7 @@
             "by": "css",
             "value": "input#password"
           },
-          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+          "value": "${env:E2E_CLIENT_HOME_VISITS_PASSWORD}"
         },
         {
           "action": "click",
@@ -151,9 +150,10 @@
           "action": "wait",
           "target": {
             "by": "css",
-            "value": "[data-testid^=\"home-visit-schedule-\"]"
+            "value": "tr.bg-primary\\/5 [data-testid^=\"home-visit-schedule-\"]"
           },
-          "timeout_ms": 15000
+          "timeout_ms": 15000,
+          "note": "botão Agendar da linha destacada (a massa tem outros itens na fila)"
         },
         {
           "action": "click",
@@ -246,7 +246,7 @@
             "by": "css",
             "value": "input#cpf"
           },
-          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+          "value": "${env:E2E_CLIENT_HOME_VISITS_CPF}"
         },
         {
           "action": "fill",
@@ -254,7 +254,7 @@
             "by": "css",
             "value": "input#password"
           },
-          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+          "value": "${env:E2E_CLIENT_HOME_VISITS_PASSWORD}"
         },
         {
           "action": "click",
@@ -369,7 +369,7 @@
             "by": "css",
             "value": "input#cpf"
           },
-          "value": "${env:E2E_CLIENT_OPERADOR_CPF}"
+          "value": "${env:E2E_CLIENT_NO_ADDON_CPF}"
         },
         {
           "action": "fill",
@@ -377,7 +377,7 @@
             "by": "css",
             "value": "input#password"
           },
-          "value": "${env:E2E_CLIENT_OPERADOR_PASSWORD}"
+          "value": "${env:E2E_CLIENT_NO_ADDON_PASSWORD}"
         },
         {
           "action": "click",

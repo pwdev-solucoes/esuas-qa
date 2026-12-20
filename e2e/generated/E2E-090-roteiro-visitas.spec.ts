@@ -21,17 +21,17 @@ test.describe('E2E-090 Roteiro de visitas: selecionar na fila, montar o roteiro 
   // Preconditions (arrange before running):
   //   - API com HOME_VISITS_ENABLED=true e ROUTING_DRIVER=null (sem traçado — CA08)
   //   - Massa E2EHomeVisitsSeeder (plano 07): itens pendentes 00000000-0000-4000-8000-000011868102 (família localizada) e 00000000-0000-4000-8000-000011868103 (família sem localização) fora de roteiro, na unidade do técnico, que tem endereço localizado e um técnico com lotação vigente
-  //   - tecnico_com_acesso: Master até o plano 07 criar o Operador com family_viewer
   //   - As duas variantes montam roteiros em datas diferentes; o item localizado sai do roteiro anterior só se a data dele já passou (D03) — o plano 07 deve recriar a massa entre as variantes ou usar itens distintos
-  //   - Se a massa do plano 07 divergir destes UUIDs, ajustar só este cenário e re-exportar
+  //   - tecnico_com_acesso: Maria (E2EHomeVisitsSeeder, E2E_CLIENT_HOME_VISITS_*), Operador com family_viewer e geo_panel_viewer, assistente social lotada no "E2E CRAS Visitas 11868" (…11868090, localizado, 1ª opção) e no "E2E CREAS Visitas 11868" (…11868091, sem localização); credenciais só por variável de ambiente
+  //   - empty_state usa o item pendente localizado 00000000-0000-4000-8000-000011868104 (família …11868005), distinto do happy_path: o item do roteiro futuro não pode entrar em outro roteiro (D03)
 
   test('happy_path — Selecionar itens, montar o roteiro e abrir a tela do roteiro (CA01, CA03)', {
     tag: ['@P1', '@client', '@visitas', '@roteiro'],
     annotation: [{ type: 'E2E', description: 'E2E-090' }, { type: 'AC', description: 'AC-005' }, { type: 'AC', description: 'AC-006' }, { type: 'AC', description: 'AC-011' }, { type: 'AC', description: 'AC-013' }, { type: 'user', description: 'tecnico_com_acesso' }],
   }, async ({ page }) => {
     await page.goto('/auth/login');
-    await page.locator('input#cpf').fill(env('E2E_CLIENT_MASTER_CPF'));
-    await page.locator('input#password').fill(env('E2E_CLIENT_MASTER_PASSWORD'));
+    await page.locator('input#cpf').fill(env('E2E_CLIENT_HOME_VISITS_CPF'));
+    await page.locator('input#password').fill(env('E2E_CLIENT_HOME_VISITS_PASSWORD'));
     await page.locator('button[type="submit"]').click();
     // login concluído
     await page.waitForURL(new RegExp(escapeRegExp('/app')));
@@ -75,8 +75,8 @@ test.describe('E2E-090 Roteiro de visitas: selecionar na fila, montar o roteiro 
     annotation: [{ type: 'E2E', description: 'E2E-090' }, { type: 'AC', description: 'AC-005' }, { type: 'AC', description: 'AC-006' }, { type: 'AC', description: 'AC-011' }, { type: 'AC', description: 'AC-013' }, { type: 'user', description: 'tecnico_com_acesso' }],
   }, async ({ page }) => {
     await page.goto('/auth/login');
-    await page.locator('input#cpf').fill(env('E2E_CLIENT_MASTER_CPF'));
-    await page.locator('input#password').fill(env('E2E_CLIENT_MASTER_PASSWORD'));
+    await page.locator('input#cpf').fill(env('E2E_CLIENT_HOME_VISITS_CPF'));
+    await page.locator('input#password').fill(env('E2E_CLIENT_HOME_VISITS_PASSWORD'));
     await page.locator('button[type="submit"]').click();
     // login concluído
     await page.waitForURL(new RegExp(escapeRegExp('/app')));
@@ -90,8 +90,8 @@ test.describe('E2E-090 Roteiro de visitas: selecionar na fila, montar o roteiro 
     await page.waitForTimeout(2500);
     // fecha o modal de novidades, se aberto
     await page.keyboard.press('Escape');
-    await expect(page.getByTestId('home-visit-select-00000000-0000-4000-8000-000011868102')).toBeVisible({ timeout: 15000 });
-    await page.getByTestId('home-visit-select-00000000-0000-4000-8000-000011868102').click();
+    await expect(page.getByTestId('home-visit-select-00000000-0000-4000-8000-000011868104')).toBeVisible({ timeout: 15000 });
+    await page.getByTestId('home-visit-select-00000000-0000-4000-8000-000011868104').click();
     await page.getByTestId('home-visit-build-route').click();
     await expect(page.getByTestId('build-route-sheet')).toBeVisible({ timeout: 10000 });
     await page.getByTestId('build-route-date').fill('2027-12-31');

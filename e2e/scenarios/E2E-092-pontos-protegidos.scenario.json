@@ -27,8 +27,8 @@
       {
         "role": "tecnico_com_acesso",
         "credentials_env": {
-          "cpf": "E2E_CLIENT_MASTER_CPF",
-          "password": "E2E_CLIENT_MASTER_PASSWORD"
+          "cpf": "E2E_CLIENT_HOME_VISITS_CPF",
+          "password": "E2E_CLIENT_HOME_VISITS_PASSWORD"
         }
       }
     ],
@@ -37,7 +37,7 @@
       "Massa do plano 07 (visitas-07-evidencias): famílias fictícias em extrema pobreza no município do tenant, com pelo menos uma célula da grade com 3 ou mais famílias e pelo menos uma família isolada numa célula (happy_path)",
       "Massa do plano 07: famílias fictícias com trabalho infantil (child_labor) todas em células com menos de 3 famílias, para a busca sem pontos visíveis (empty_state)",
       "Município do tenant com geometria homologada (painel pronto)",
-      "Se a massa do plano 07 divergir, ajustar só este cenário e re-exportar"
+      "tecnico_com_acesso: Maria (E2EHomeVisitsSeeder, E2E_CLIENT_HOME_VISITS_*), Operador com family_viewer e geo_panel_viewer, assistente social lotada no \"E2E CRAS Visitas 11868\" (…11868090, localizado, 1ª opção) e no \"E2E CREAS Visitas 11868\" (…11868091, sem localização); credenciais só por variável de ambiente"
     ]
   },
   "data": {},
@@ -53,7 +53,7 @@
             "by": "css",
             "value": "input#cpf"
           },
-          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+          "value": "${env:E2E_CLIENT_HOME_VISITS_CPF}"
         },
         {
           "action": "fill",
@@ -61,7 +61,7 @@
             "by": "css",
             "value": "input#password"
           },
-          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+          "value": "${env:E2E_CLIENT_HOME_VISITS_PASSWORD}"
         },
         {
           "action": "click",
@@ -216,7 +216,7 @@
             "by": "css",
             "value": "input#cpf"
           },
-          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+          "value": "${env:E2E_CLIENT_HOME_VISITS_CPF}"
         },
         {
           "action": "fill",
@@ -224,7 +224,7 @@
             "by": "css",
             "value": "input#password"
           },
-          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+          "value": "${env:E2E_CLIENT_HOME_VISITS_PASSWORD}"
         },
         {
           "action": "click",

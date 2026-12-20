@@ -22,17 +22,16 @@ test.describe('E2E-088 Fila de visitas: incluir pelo prontuário e agendar, moti
   //   - API com HOME_VISITS_ENABLED=true (o /auth/me devolve features.home_visits = true)
   //   - Massa E2EHomeVisitsSeeder (plano 07 visitas-07-evidencias): família fictícia 00000000-0000-4000-8000-000011868001 referenciada no CRAS do técnico, FORA da fila no início do cenário
   //   - Item pendente 00000000-0000-4000-8000-000011868101 na fila (para o cancelamento), da unidade do técnico
-  //   - tecnico_com_acesso: Master (home-visits.* via MASTER_RESTRICTED_GRANTS) até o plano 07 criar o Operador com family_viewer; credenciais só por variável de ambiente
-  //   - operador_sem_family_viewer: Operador SEM o papel family_viewer (até o plano 07, E2E_CLIENT_OPERADOR_*)
-  //   - Se a massa do plano 07 divergir destes UUIDs, ajustar só este cenário e re-exportar
+  //   - tecnico_com_acesso: Maria (E2EHomeVisitsSeeder, E2E_CLIENT_HOME_VISITS_*), Operador com family_viewer e geo_panel_viewer, assistente social lotada no "E2E CRAS Visitas 11868" (…11868090, localizado, 1ª opção) e no "E2E CREAS Visitas 11868" (…11868091, sem localização); credenciais só por variável de ambiente
+  //   - operador_sem_family_viewer: E2E_CLIENT_NO_ADDON_* (E2EProntuarioSeeder) — o E2E_CLIENT_OPERADOR_* tem o add-on family_viewer
 
   test('happy_path — Incluir pelo prontuário e agendar a visita (CA01, CA05, CA07)', {
     tag: ['@P1', '@client', '@visitas', '@fila-de-visitas', '@prontuario'],
     annotation: [{ type: 'E2E', description: 'E2E-088' }, { type: 'AC', description: 'AC-001' }, { type: 'AC', description: 'AC-002' }, { type: 'AC', description: 'AC-006' }, { type: 'AC', description: 'AC-007' }, { type: 'AC', description: 'AC-008' }, { type: 'user', description: 'tecnico_com_acesso' }],
   }, async ({ page }) => {
     await page.goto('/auth/login');
-    await page.locator('input#cpf').fill(env('E2E_CLIENT_MASTER_CPF'));
-    await page.locator('input#password').fill(env('E2E_CLIENT_MASTER_PASSWORD'));
+    await page.locator('input#cpf').fill(env('E2E_CLIENT_HOME_VISITS_CPF'));
+    await page.locator('input#password').fill(env('E2E_CLIENT_HOME_VISITS_PASSWORD'));
     await page.locator('button[type="submit"]').click();
     // login concluído
     await page.waitForURL(new RegExp(escapeRegExp('/app')));
@@ -54,7 +53,8 @@ test.describe('E2E-088 Fila de visitas: incluir pelo prontuário e agendar, moti
     // abre a fila com ?item= do item criado
     await page.getByTestId('cover-home-visit-open-item').click();
     await page.waitForURL(new RegExp(escapeRegExp('/app/visitas')));
-    await expect(page.locator('[data-testid^="home-visit-schedule-"]')).toBeVisible({ timeout: 15000 });
+    // botão Agendar da linha destacada (a massa tem outros itens na fila)
+    await expect(page.locator('tr.bg-primary\\/5 [data-testid^="home-visit-schedule-"]')).toBeVisible({ timeout: 15000 });
     // Agendar na linha destacada (o item recém-incluído)
     await page.locator('tr.bg-primary\\/5 [data-testid^="home-visit-schedule-"]').click();
     await page.getByTestId('schedule-home-visit-date').fill('2027-12-31');
@@ -78,8 +78,8 @@ test.describe('E2E-088 Fila de visitas: incluir pelo prontuário e agendar, moti
     annotation: [{ type: 'E2E', description: 'E2E-088' }, { type: 'AC', description: 'AC-001' }, { type: 'AC', description: 'AC-002' }, { type: 'AC', description: 'AC-006' }, { type: 'AC', description: 'AC-007' }, { type: 'AC', description: 'AC-008' }, { type: 'user', description: 'tecnico_com_acesso' }],
   }, async ({ page }) => {
     await page.goto('/auth/login');
-    await page.locator('input#cpf').fill(env('E2E_CLIENT_MASTER_CPF'));
-    await page.locator('input#password').fill(env('E2E_CLIENT_MASTER_PASSWORD'));
+    await page.locator('input#cpf').fill(env('E2E_CLIENT_HOME_VISITS_CPF'));
+    await page.locator('input#password').fill(env('E2E_CLIENT_HOME_VISITS_PASSWORD'));
     await page.locator('button[type="submit"]').click();
     // login concluído
     await page.waitForURL(new RegExp(escapeRegExp('/app')));
@@ -109,8 +109,8 @@ test.describe('E2E-088 Fila de visitas: incluir pelo prontuário e agendar, moti
     annotation: [{ type: 'E2E', description: 'E2E-088' }, { type: 'AC', description: 'AC-001' }, { type: 'AC', description: 'AC-002' }, { type: 'AC', description: 'AC-006' }, { type: 'AC', description: 'AC-007' }, { type: 'AC', description: 'AC-008' }, { type: 'user', description: 'operador_sem_family_viewer' }],
   }, async ({ page }) => {
     await page.goto('/auth/login');
-    await page.locator('input#cpf').fill(env('E2E_CLIENT_OPERADOR_CPF'));
-    await page.locator('input#password').fill(env('E2E_CLIENT_OPERADOR_PASSWORD'));
+    await page.locator('input#cpf').fill(env('E2E_CLIENT_NO_ADDON_CPF'));
+    await page.locator('input#password').fill(env('E2E_CLIENT_NO_ADDON_PASSWORD'));
     await page.locator('button[type="submit"]').click();
     // login concluído
     await page.waitForURL(new RegExp(escapeRegExp('/app')));

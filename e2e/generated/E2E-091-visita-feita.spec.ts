@@ -21,17 +21,16 @@ test.describe('E2E-091 Visita feita: da fila ao atendimento do tipo 7 no prontu�
   // Preconditions (arrange before running):
   //   - API com HOME_VISITS_ENABLED=true
   //   - Massa E2EHomeVisitsSeeder (plano 07): itens agendados 00000000-0000-4000-8000-000011871101 (happy_path) e 00000000-0000-4000-8000-000011871102 (validation_error), cada um de uma família distinta com unidade de referência CRAS, na unidade do técnico, com responsável lotado na unidade e com o tipo de atendimento 7 ativo
-  //   - tecnico_com_acesso: Master até o plano 07 criar o Operador com family_viewer
   //   - Na unidade CRAS a pessoa atendida é obrigatória: o cenário marca o primeiro integrante da composição
-  //   - Se a massa do plano 07 divergir destes UUIDs, ajustar só este cenário e re-exportar
+  //   - tecnico_com_acesso: Maria (E2EHomeVisitsSeeder, E2E_CLIENT_HOME_VISITS_*), Operador com family_viewer e geo_panel_viewer, assistente social lotada no "E2E CRAS Visitas 11868" (…11868090, localizado, 1ª opção) e no "E2E CREAS Visitas 11868" (…11868091, sem localização); credenciais só por variável de ambiente
 
   test('happy_path — Registrar a visita feita a partir do item e ver o item concluído (CA01)', {
     tag: ['@P1', '@client', '@visitas', '@atendimento'],
     annotation: [{ type: 'E2E', description: 'E2E-091' }, { type: 'AC', description: 'AC-001' }, { type: 'AC', description: 'AC-003' }, { type: 'AC', description: 'AC-010' }, { type: 'user', description: 'tecnico_com_acesso' }],
   }, async ({ page }) => {
     await page.goto('/auth/login');
-    await page.locator('input#cpf').fill(env('E2E_CLIENT_MASTER_CPF'));
-    await page.locator('input#password').fill(env('E2E_CLIENT_MASTER_PASSWORD'));
+    await page.locator('input#cpf').fill(env('E2E_CLIENT_HOME_VISITS_CPF'));
+    await page.locator('input#password').fill(env('E2E_CLIENT_HOME_VISITS_PASSWORD'));
     await page.locator('button[type="submit"]').click();
     // login concluído
     await page.waitForURL(new RegExp(escapeRegExp('/app')));
@@ -69,8 +68,8 @@ test.describe('E2E-091 Visita feita: da fila ao atendimento do tipo 7 no prontu�
     annotation: [{ type: 'E2E', description: 'E2E-091' }, { type: 'AC', description: 'AC-001' }, { type: 'AC', description: 'AC-003' }, { type: 'AC', description: 'AC-010' }, { type: 'user', description: 'tecnico_com_acesso' }],
   }, async ({ page }) => {
     await page.goto('/auth/login');
-    await page.locator('input#cpf').fill(env('E2E_CLIENT_MASTER_CPF'));
-    await page.locator('input#password').fill(env('E2E_CLIENT_MASTER_PASSWORD'));
+    await page.locator('input#cpf').fill(env('E2E_CLIENT_HOME_VISITS_CPF'));
+    await page.locator('input#password').fill(env('E2E_CLIENT_HOME_VISITS_PASSWORD'));
     await page.locator('button[type="submit"]').click();
     // login concluído
     await page.waitForURL(new RegExp(escapeRegExp('/app')));

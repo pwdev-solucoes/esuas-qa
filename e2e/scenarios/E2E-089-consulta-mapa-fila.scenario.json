@@ -28,8 +28,8 @@
       {
         "role": "tecnico_com_acesso",
         "credentials_env": {
-          "cpf": "E2E_CLIENT_MASTER_CPF",
-          "password": "E2E_CLIENT_MASTER_PASSWORD"
+          "cpf": "E2E_CLIENT_HOME_VISITS_CPF",
+          "password": "E2E_CLIENT_HOME_VISITS_PASSWORD"
         }
       },
       {
@@ -43,9 +43,9 @@
     "state": [
       "API com HOME_VISITS_ENABLED=true (o /auth/me devolve features.home_visits = true)",
       "Massa E2EHomeVisitsSeeder (plano 07 visitas-07-evidencias): famílias fictícias localizadas em extrema pobreza no município do tenant, fora da fila, e o município com geometria (painel pronto)",
-      "tecnico_com_acesso: Master (geo-panel.* e home-visits.* via MASTER_RESTRICTED_GRANTS) até o plano 07 criar o Operador com geo_panel_viewer + family_viewer",
-      "operador_so_mapa: Operador com geo_panel_viewer e SEM family_viewer — variáveis E2E_CLIENT_GEO_ONLY_* a criar no plano 07, no arquivo de exemplo de variáveis do qa",
-      "Se a massa do plano 07 divergir, ajustar só este cenário e re-exportar"
+      "tecnico_com_acesso: Maria (E2EHomeVisitsSeeder, E2E_CLIENT_HOME_VISITS_*), Operador com family_viewer e geo_panel_viewer, assistente social lotada no \"E2E CRAS Visitas 11868\" (…11868090, localizado, 1ª opção) e no \"E2E CREAS Visitas 11868\" (…11868091, sem localização); credenciais só por variável de ambiente",
+      "operador_so_mapa: E2E_CLIENT_GEO_ONLY_* (E2EHomeVisitsSeeder), Operador só com geo_panel_viewer",
+      "Reaplicar o E2EHomeVisitsSeeder antes de cada rodada: o lote só traz as famílias ainda fora da fila (…11868001 e …11868012)"
     ]
   },
   "data": {},
@@ -61,7 +61,7 @@
             "by": "css",
             "value": "input#cpf"
           },
-          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+          "value": "${env:E2E_CLIENT_HOME_VISITS_CPF}"
         },
         {
           "action": "fill",
@@ -69,7 +69,7 @@
             "by": "css",
             "value": "input#password"
           },
-          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+          "value": "${env:E2E_CLIENT_HOME_VISITS_PASSWORD}"
         },
         {
           "action": "click",
@@ -357,7 +357,7 @@
             "by": "css",
             "value": "input#cpf"
           },
-          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+          "value": "${env:E2E_CLIENT_HOME_VISITS_CPF}"
         },
         {
           "action": "fill",
@@ -365,7 +365,7 @@
             "by": "css",
             "value": "input#password"
           },
-          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+          "value": "${env:E2E_CLIENT_HOME_VISITS_PASSWORD}"
         },
         {
           "action": "click",
