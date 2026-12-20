@@ -140,9 +140,9 @@
           "action": "click",
           "target": {
             "by": "css",
-            "value": "[data-testid=\"attendance-form-sheet\"] input[type=\"checkbox\"] >> nth=0"
+            "value": "[data-testid=\"attendance-people-list\"] input[type=\"checkbox\"] >> nth=0"
           },
-          "note": "primeira pessoa atendida (CRAS exige)"
+          "note": "primeira pessoa atendida (CRAS exige), pela lista de pessoas do formulário"
         },
         {
           "action": "fill",
@@ -167,6 +167,19 @@
             "value": "attendance-history"
           },
           "timeout_ms": 15000
+        },
+        {
+          "action": "goto",
+          "value": "/app/visitas",
+          "note": "fila de visitas depois da conclusão"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-queue-table"
+          },
+          "timeout_ms": 15000
         }
       ],
       "assertions": [
@@ -186,6 +199,15 @@
             "value": "body"
           },
           "value": "Visita registrada e item da fila concluído."
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-row-00000000-0000-4000-8000-000011871101"
+          },
+          "value": 0,
+          "note": "o item concluído saiu da fila aberta"
         }
       ]
     },

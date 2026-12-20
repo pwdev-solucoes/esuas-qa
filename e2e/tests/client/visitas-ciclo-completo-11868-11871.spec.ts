@@ -15,13 +15,17 @@ import { dismissPlatformUpdates } from "../../helpers/platform-updates";
  * Massa: `E2EHomeVisitsSeeder` (reaplicar antes da rodada: o lote só traz as famílias ainda fora da fila, …11868001 e
  * …11868012). Um login (throttle `6,1`); 65 s entre arquivos de spec. Credenciais só por variável de ambiente; nenhum
  * CPF, senha ou nome real aqui. Com CAPTURE_EVIDENCE=1 grava prints em
- * `e2e/reports/11871-visita-feita-acceptance/screenshots/` (raiz do meta-repo).
+ * `qa/e2e/reports/11871-visita-feita-acceptance/screenshots/` (ou em `E2E_EVIDENCE_DIR`, se definida).
  */
 
 const BASE = process.env.CLIENT_BASE_URL;
 const API_BASE = process.env.E2E_API_BASE_URL ?? "http://localhost:8090";
 const TENANT_UUID = process.env.E2E_TENANT_UUID ?? "00000000-0000-4000-8000-0000000000c1";
-const SHOTS = path.resolve(__dirname, "../../../../e2e/reports/11871-visita-feita-acceptance/screenshots");
+// Dentro do submódulo `qa/` por padrão; `E2E_EVIDENCE_DIR` redireciona.
+const SHOTS = path.resolve(
+  process.env.E2E_EVIDENCE_DIR ?? path.join(__dirname, "../../reports"),
+  "11871-visita-feita-acceptance/screenshots",
+);
 const BATCH_FAMILIES = ["00000000-0000-4000-8000-000011868001", "00000000-0000-4000-8000-000011868012"];
 
 test.use({ baseURL: BASE, viewport: { width: 1440, height: 1000 }, locale: "pt-BR" });
@@ -33,7 +37,10 @@ function credential(name: string): string {
   return value;
 }
 
-/** Data local `YYYY-MM-DD` (o input de data do formulário). */
+/**
+ * Data local `YYYY-MM-DD` (o input de data do formulário). O servidor valida "data futura" pelo fuso da
+ * organização: a visita usa ONTEM (`isoDate(-1)`), que nunca é futura em nenhum fuso do runner.
+ */
 function isoDate(offsetDays = 0): string {
   const d = new Date();
   d.setDate(d.getDate() + offsetDays);
@@ -86,7 +93,10 @@ test("ciclo completo: mapa → lote → roteiro → visita feita → item realiz
   await page.getByTestId("send-to-visit-queue-unit").click();
   await page.getByRole("option", { name: "E2E CRAS Visitas 11868" }).click();
   await page.getByTestId("send-to-visit-queue-submit").click();
-  await expect(page.getByTestId("send-to-visit-queue-result")).toContainText("2", { timeout: 15_000 });
+  await expect(page.getByTestId("send-to-visit-queue-result")).toContainText(
+    `${BATCH_FAMILIES.length} de ${BATCH_FAMILIES.length} famílias entraram`,
+    { timeout: 15_000 },
+  );
   await shot(page, "ciclo-01-lote-enviado");
   await page.getByTestId("send-to-visit-queue-link").click();
 
@@ -119,8 +129,8 @@ test("ciclo completo: mapa → lote → roteiro → visita feita → item realiz
   await page.getByTestId("route-stop-register-visit-1").click();
   await page.waitForURL(/\/app\/cadastros\/familias\//, { timeout: 20_000 });
   await expect(page.getByTestId("attendance-home-visit-hint")).toBeVisible({ timeout: 15_000 });
-  await page.getByTestId("attendance-form-date").fill(isoDate(0));
-  await page.locator('[data-testid="attendance-form-sheet"] input[type="checkbox"]').first().click();
+  await page.getByTestId("attendance-form-date").fill(isoDate(-1));
+  await page.getByTestId("attendance-people-list").locator('input[type="checkbox"]').first().click();
   await page.getByTestId("attendance-form-description").fill("Visita domiciliar do ciclo completo E2E.");
   await shot(page, "ciclo-04-formulario-visita");
   await page.getByTestId("attendance-form-submit").click();

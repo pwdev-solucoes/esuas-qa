@@ -52,15 +52,20 @@ test.describe('E2E-091 Visita feita: da fila ao atendimento do tipo 7 no prontu�
     await expect(page.getByTestId('attendance-home-visit-hint')).toBeVisible({ timeout: 15000 });
     // data real da visita (passada; D04 aceita data anterior à inclusão)
     await page.getByTestId('attendance-form-date').fill('2026-12-18');
-    // primeira pessoa atendida (CRAS exige)
-    await page.locator('[data-testid="attendance-form-sheet"] input[type="checkbox"] >> nth=0').click();
+    // primeira pessoa atendida (CRAS exige), pela lista de pessoas do formulário
+    await page.locator('[data-testid="attendance-people-list"] input[type="checkbox"] >> nth=0').click();
     await page.getByTestId('attendance-form-description').fill('Visita domiciliar de teste E2E.');
     // POST families/{family}/attendances com home_visit_item_uuid
     await page.getByTestId('attendance-form-submit').click();
     await expect(page.getByTestId('attendance-history')).toBeVisible({ timeout: 15000 });
+    // fila de visitas depois da conclusão
+    await page.goto('/app/visitas');
+    await expect(page.getByTestId('home-visit-queue-table')).toBeVisible({ timeout: 15000 });
     // CA01: o prontuário tem o atendimento do tipo 7
     await expect(page.getByTestId('attendance-history')).toContainText('Visita domiciliar');
     await expect(page.locator('body')).toContainText('Visita registrada e item da fila concluído.');
+    // o item concluído saiu da fila aberta
+    await expect(page.getByTestId('home-visit-row-00000000-0000-4000-8000-000011871101')).toHaveCount(0);
   });
 
   test('validation_error — Data futura recusada e item continua agendado (CA03)', {
