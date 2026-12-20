@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "id": "E2E-091",
+  "title": "Visita feita: da fila ao atendimento do tipo 7 no prontuário, com o item concluído",
+  "description": "HU #11871 (US-VIS-04, plano visitas-05-visita-feita): na fila, \"Registrar visita feita\" leva ao prontuário e abre o formulário de atendimento pré-preenchido com o tipo 7 \"Visita domiciliar\", a unidade e o responsável do item, com a data vazia (D03). Salvar grava o atendimento e conclui o item na mesma transação (CA01, D05). Data futura é recusada antes do envio e o item continua agendado (CA03). Nenhum dado pessoal real.",
+  "feature_slug": "visitas-05-visita-feita",
+  "ac_refs": [
+    "AC-001",
+    "AC-003",
+    "AC-010"
+  ],
+  "priority": "P1",
+  "tags": [
+    "client",
+    "visitas",
+    "atendimento"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "users": [
+      {
+        "role": "tecnico_com_acesso",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_MASTER_CPF",
+          "password": "E2E_CLIENT_MASTER_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "API com HOME_VISITS_ENABLED=true",
+      "Massa E2EHomeVisitsSeeder (plano 07): itens agendados 00000000-0000-4000-8000-000011871101 (happy_path) e 00000000-0000-4000-8000-000011871102 (validation_error), cada um de uma família distinta com unidade de referência CRAS, na unidade do técnico, com responsável lotado na unidade e com o tipo de atendimento 7 ativo",
+      "tecnico_com_acesso: Master até o plano 07 criar o Operador com family_viewer",
+      "Na unidade CRAS a pessoa atendida é obrigatória: o cenário marca o primeiro integrante da composição",
+      "Se a massa do plano 07 divergir destes UUIDs, ajustar só este cenário e re-exportar"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Registrar a visita feita a partir do item e ver o item concluído (CA01)",
+      "as_user": "tecnico_com_acesso",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/visitas",
+          "note": "fila de visitas"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-register-visit-00000000-0000-4000-8000-000011871101"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-register-visit-00000000-0000-4000-8000-000011871101"
+          },
+          "note": "leva ao prontuário com ?registrar_visita=<item> (D03)"
+        },
+        {
+          "action": "wait",
+          "value": "/app/cadastros/familias/"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "attendance-home-visit-hint"
+          },
+          "timeout_ms": 15000,
+          "note": "formulário de atendimento aberto com tipo 7, unidade e responsável do item; data vazia"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "attendance-form-date"
+          },
+          "value": "2026-12-18",
+          "note": "data real da visita (passada; D04 aceita data anterior à inclusão)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"attendance-form-sheet\"] input[type=\"checkbox\"] >> nth=0"
+          },
+          "note": "primeira pessoa atendida (CRAS exige)"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "attendance-form-description"
+          },
+          "value": "Visita domiciliar de teste E2E."
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "attendance-form-submit"
+          },
+          "note": "POST families/{family}/attendances com home_visit_item_uuid"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "attendance-history"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "attendance-history"
+          },
+          "value": "Visita domiciliar",
+          "note": "CA01: o prontuário tem o atendimento do tipo 7"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "body"
+          },
+          "value": "Visita registrada e item da fila concluído."
+        }
+      ]
+    },
+    {
+      "name": "validation_error",
+      "title": "Data futura recusada e item continua agendado (CA03)",
+      "as_user": "tecnico_com_acesso",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/visitas",
+          "note": "fila de visitas"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-register-visit-00000000-0000-4000-8000-000011871102"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-register-visit-00000000-0000-4000-8000-000011871102"
+          },
+          "note": "leva ao prontuário com ?registrar_visita=<item> (D03)"
+        },
+        {
+          "action": "wait",
+          "value": "/app/cadastros/familias/"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "attendance-home-visit-hint"
+          },
+          "timeout_ms": 15000,
+          "note": "formulário de atendimento aberto com tipo 7, unidade e responsável do item; data vazia"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "attendance-form-date"
+          },
+          "value": "2999-01-01"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "attendance-form-description"
+          },
+          "value": "Visita domiciliar de teste E2E."
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "attendance-form-submit"
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "attendance-form-sheet"
+          },
+          "value": "Não se registra atendimento que ainda não aconteceu",
+          "note": "CA03: recusa da data futura, sem request"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "attendance-form-sheet"
+          },
+          "note": "o formulário continua aberto; nada foi gravado e o item segue agendado"
+        }
+      ]
+    }
+  ],
+  "not_applicable": {
+    "forbidden": "Família fora do acesso (CA05) e o item de outra família/tipo diferente de 7 (D02) são cobertos pelo Pest HomeVisitDoneTest; sem home-visits.index a fila já é coberta pelo E2E-088 forbidden.",
+    "empty_state": "Não há estado vazio próprio: a fila vazia é coberta pelo E2E-088."
+  }
+}
