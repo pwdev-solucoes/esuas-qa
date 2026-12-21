@@ -307,6 +307,25 @@ test.describe('Tenant RBAC', () => {
 });
 ```
 
+### Massa e variáveis do épico de visitas (HU #11868–#11872)
+
+Os specs `visitas-*` e os cenários E2E-088..E2E-092 usam a massa do `E2EHomeVisitsSeeder` (api). Reaplique-o antes de
+cada rodada, depois do `E2ESeeder`: `php artisan db:seed --class=E2EHomeVisitsSeeder` (o seeder aborta em produção).
+Ele devolve lote, fila, roteiro e atendimentos ao estado inicial.
+
+Variáveis de ambiente exigidas (só os nomes; os valores ficam no ambiente local ou nos secrets do CI, nunca no código):
+
+| Variável | Uso |
+|---|---|
+| `E2E_CLIENT_HOME_VISITS_CPF`, `E2E_CLIENT_HOME_VISITS_PASSWORD` | Técnica com os dois add-ons (famílias e painel geo), lotada na unidade da massa |
+| `E2E_CLIENT_NO_ADDON_CPF`, `E2E_CLIENT_NO_ADDON_PASSWORD` | Operador sem o add-on de famílias (negativos) |
+| `E2E_CLIENT_GEO_ONLY_CPF`, `E2E_CLIENT_GEO_ONLY_PASSWORD` | Operador só com o painel geo (sem famílias) |
+| `E2E_CLIENT_MASTER_CPF`, `E2E_CLIENT_MASTER_PASSWORD` | Master (auditoria) |
+| `E2E_EVIDENCE_DIR` (opcional) | Pasta dos prints com `CAPTURE_EVIDENCE=1`; padrão `qa/e2e/reports/` |
+
+Sem as variáveis o spec falha com "Defina <VARIÁVEL> no ambiente do E2E". O arquivo de exemplo de variáveis do qa
+ainda não lista as novas; atualize-o localmente. Há um throttle de login de 6 por minuto: espere 65 s entre arquivos.
+
 ## 🎯 Seletores
 
 ### Convenção: `data-testid`
