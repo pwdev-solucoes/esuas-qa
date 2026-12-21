@@ -94,7 +94,8 @@ test("ciclo completo: mapa → lote → roteiro → visita feita → item realiz
   await page.getByRole("option", { name: "E2E CRAS Visitas 11868" }).click();
   await page.getByTestId("send-to-visit-queue-submit").click();
   await expect(page.getByTestId("send-to-visit-queue-result")).toContainText(
-    `${BATCH_FAMILIES.length} de ${BATCH_FAMILIES.length} famílias entraram`,
+    // a consulta envia todas as famílias do recorte; só as que ainda estavam fora da fila entram
+    new RegExp(`\\b${BATCH_FAMILIES.length} de \\d+ famílias entraram`),
     { timeout: 15_000 },
   );
   await shot(page, "ciclo-01-lote-enviado");

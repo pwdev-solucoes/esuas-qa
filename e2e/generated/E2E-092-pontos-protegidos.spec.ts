@@ -55,6 +55,9 @@ test.describe('E2E-092 Pontos protegidos da busca avançada: legenda fixa e avis
     await expect(page.getByTestId('geo-active-filters')).toBeVisible({ timeout: 10000 });
     // o aviso das famílias sem ponto aparece sem abrir o resumo (vem da busca aplicada)
     await expect(page.getByTestId('geo-summary-points-hidden')).toBeVisible({ timeout: 15000 });
+    // depois de ver o aviso sem abrir, expande o resumo para conferir o total
+    await page.getByTestId('geo-summary-toggle').click();
+    await expect(page.getByTestId('geo-summary-total')).toBeVisible({ timeout: 15000 });
     await expect(page.getByTestId('geo-summary-points-legend')).toContainText('Os pontos mostram concentrações de famílias, sem a localização exata das casas.');
     // há família isolada na massa
     await expect(page.getByTestId('geo-summary-points-hidden')).toBeVisible();
@@ -93,6 +96,9 @@ test.describe('E2E-092 Pontos protegidos da busca avançada: legenda fixa e avis
     await expect(page.getByTestId('geo-active-filters')).toBeVisible({ timeout: 10000 });
     // o aviso das famílias sem ponto aparece sem abrir o resumo (vem da busca aplicada)
     await expect(page.getByTestId('geo-summary-points-hidden')).toBeVisible({ timeout: 15000 });
+    // depois de ver o aviso sem abrir, expande o resumo para conferir o total
+    await page.getByTestId('geo-summary-toggle').click();
+    await expect(page.getByTestId('geo-summary-total')).toBeVisible({ timeout: 15000 });
     await expect(page.getByTestId('geo-summary-points-legend')).toContainText('Os pontos mostram concentrações de famílias, sem a localização exata das casas.');
     // todas as famílias da busca estão em células abaixo do mínimo
     await expect(page.getByTestId('geo-summary-points-hidden')).toBeVisible();

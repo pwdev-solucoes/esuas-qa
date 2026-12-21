@@ -153,6 +153,15 @@
           "value": "Visita domiciliar de teste E2E."
         },
         {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"attendance-form-type\"] >> text=Visita domiciliar"
+          },
+          "timeout_ms": 15000,
+          "note": "o tipo 7 é aplicado quando as opções do formulário terminam de carregar (a data recarrega as opções)"
+        },
+        {
           "action": "click",
           "target": {
             "by": "testid",
@@ -167,6 +176,24 @@
             "value": "attendance-history"
           },
           "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"attendance-history\"] >> text=Visita domiciliar >> nth=0"
+          },
+          "timeout_ms": 15000,
+          "note": "CA01: o prontuário tem o atendimento do tipo 7"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "text=Visita registrada e item da fila concluído."
+          },
+          "timeout_ms": 15000,
+          "note": "aviso de sucesso antes de sair do prontuário"
         },
         {
           "action": "goto",
@@ -184,23 +211,6 @@
       ],
       "assertions": [
         {
-          "expect": "text",
-          "target": {
-            "by": "testid",
-            "value": "attendance-history"
-          },
-          "value": "Visita domiciliar",
-          "note": "CA01: o prontuário tem o atendimento do tipo 7"
-        },
-        {
-          "expect": "text",
-          "target": {
-            "by": "css",
-            "value": "body"
-          },
-          "value": "Visita registrada e item da fila concluído."
-        },
-        {
           "expect": "count",
           "target": {
             "by": "testid",
@@ -208,6 +218,14 @@
           },
           "value": 0,
           "note": "o item concluído saiu da fila aberta"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-queue-table"
+          },
+          "note": "a fila abre depois da conclusão"
         }
       ]
     },
@@ -313,6 +331,15 @@
             "value": "attendance-form-description"
           },
           "value": "Visita domiciliar de teste E2E."
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"attendance-form-type\"] >> text=Visita domiciliar"
+          },
+          "timeout_ms": 15000,
+          "note": "o tipo 7 é aplicado quando as opções do formulário terminam de carregar (a data recarrega as opções)"
         },
         {
           "action": "click",

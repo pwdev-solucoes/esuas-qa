@@ -161,6 +161,22 @@
           },
           "timeout_ms": 15000,
           "note": "o aviso das famílias sem ponto aparece sem abrir o resumo (vem da busca aplicada)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-summary-toggle"
+          },
+          "note": "depois de ver o aviso sem abrir, expande o resumo para conferir o total"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "geo-summary-total"
+          },
+          "timeout_ms": 15000
         }
       ],
       "assertions": [
@@ -317,6 +333,22 @@
           },
           "timeout_ms": 15000,
           "note": "o aviso das famílias sem ponto aparece sem abrir o resumo (vem da busca aplicada)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-summary-toggle"
+          },
+          "note": "depois de ver o aviso sem abrir, expande o resumo para conferir o total"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "geo-summary-total"
+          },
+          "timeout_ms": 15000
         }
       ],
       "assertions": [
