@@ -4,6 +4,7 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../fixtures/auth';
 import { CLIENT_BASE_URL, loginAsTenantUser, TENANT_UUID } from '../../fixtures/tenant-auth';
 import { dismissPlatformUpdates } from '../../helpers/platform-updates';
+import { openListFilters } from '../../helpers/list-filter-card';
 
 /**
  * HU #11728 — análise da solicitação de benefício municipal no Painel Global (Benefícios › Solicitações de benefício
@@ -74,6 +75,7 @@ test.describe('HU #11728 — análise da solicitação de benefício municipal (
     const table = page.getByTestId('benefit-requests-table');
     await expect(table.getByTestId(`benefit-request-row-${MORADIA}`)).toBeVisible({ timeout: 15_000 });
     await expect(table.getByTestId(`benefit-request-row-${ALUGUEL_B}`)).toBeVisible();
+    await openListFilters(page);
     await expect(page.getByTestId('benefit-requests-filter-status')).toContainText('Aguardando análise');
     await shot(page, 'CA01-fila-aguardando-dois-municipios');
 

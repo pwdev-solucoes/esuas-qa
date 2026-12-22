@@ -94,6 +94,14 @@
         {
           "action": "click",
           "target": {
+            "by": "testid",
+            "value": "list-filter-card-toggle"
+          },
+          "note": "abre o painel Filtros (nasce recolhido desde a revisão da HU #11913)"
+        },
+        {
+          "action": "click",
+          "target": {
             "by": "css",
             "value": "[data-testid=\"descriptive-criteria-filter-tenant\"] [data-testid=\"geo-layer-tenant-combobox\"]"
           }
@@ -208,6 +216,14 @@
         {
           "action": "click",
           "target": {
+            "by": "testid",
+            "value": "list-filter-card-toggle"
+          },
+          "note": "abre o painel Filtros (nasce recolhido desde a revisão da HU #11913)"
+        },
+        {
+          "action": "click",
+          "target": {
             "by": "css",
             "value": "[data-testid=\"descriptive-criteria-filter-tenant\"] [data-testid=\"geo-layer-tenant-combobox\"]"
           }
@@ -249,6 +265,14 @@
         {
           "action": "click",
           "target": {
+            "by": "testid",
+            "value": "list-filter-card-toggle"
+          },
+          "note": "abre o painel Filtros (nasce recolhido desde a revisão da HU #11913)"
+        },
+        {
+          "action": "click",
+          "target": {
             "by": "css",
             "value": "[data-testid=\"benefit-requests-filter-tenant\"] [data-testid=\"geo-layer-tenant-combobox\"]"
           }
@@ -286,6 +310,14 @@
           "action": "wait",
           "timeout_ms": 1500,
           "note": "carrega a tela"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-card-toggle"
+          },
+          "note": "abre o painel Filtros (nasce recolhido desde a revisão da HU #11913)"
         },
         {
           "action": "click",
