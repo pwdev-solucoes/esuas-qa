@@ -1,0 +1,593 @@
+{
+  "schema_version": 1,
+  "id": "E2E-097",
+  "title": "Padrão de listagem do client (01c): rótulos dentro do campo nos filtros e MonthPicker",
+  "description": "Plano padrao-listagens-client-01c-rotulos (só visual). Confere o rótulo como prefixo dentro do campo nos cards de filtro (Relatório de Atividades, RMA e Mapa do CREAS, Apuração de atendimentos, Acompanhamentos com atenção) e a escolha de mês no novo MonthPicker. Massa do E2ESeeder; dados fictícios, nenhum dado pessoal; nenhuma variante grava dados. A execução fica na onda final do plano 04.",
+  "feature_slug": "padrao-listagens-client-01c-rotulos",
+  "ac_refs": [
+    "AC-001",
+    "AC-002",
+    "AC-003",
+    "AC-004",
+    "AC-006"
+  ],
+  "priority": "P2",
+  "tags": [
+    "client",
+    "padrao-listagem",
+    "filtros",
+    "month-picker"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "users": [
+      {
+        "role": "master",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_MASTER_CPF",
+          "password": "E2E_CLIENT_MASTER_PASSWORD"
+        }
+      },
+      {
+        "role": "tecnico_creas_rma",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_CREAS_RMA_TECNICO_CPF",
+          "password": "E2E_CLIENT_CREAS_RMA_TECNICO_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "E2ESeeder aplicado (unidade CREAS com técnico lotado para RAT/RMA)",
+      "Nenhuma variante grava dados",
+      "No máximo 6 logins do mesmo usuário por minuto (throttle 6,1)"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Relatório de Atividades: mês escolhido no MonthPicker, com o rótulo dentro do campo",
+      "as_user": "tecnico_creas_rma",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_CREAS_RMA_TECNICO_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_CREAS_RMA_TECNICO_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/prestacao-contas/relatorio-atividades"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "activity-report-filters"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "activity-report-month"
+          },
+          "note": "abre o MonthPicker"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "month-picker-prev-year"
+          },
+          "timeout_ms": 5000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "month-picker-prev-year"
+          },
+          "note": "ano anterior (sempre dentro do max)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "month-picker-month-12"
+          },
+          "note": "escolhe dezembro"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "activity-report-month"
+          },
+          "value": "dez/",
+          "note": "valor exibido mês abreviado + ano"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"activity-report-month\"] [data-testid=\"month-picker-prefix\"]"
+          },
+          "value": "Mês de referência"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"activity-report-filters\"] input[type=\"month\"]"
+          },
+          "value": 0,
+          "note": "sem mês nativo no card de filtros"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "label.sr-only[for=\"activity-report-month\"]"
+          },
+          "value": 1,
+          "note": "nome acessível mantido"
+        }
+      ]
+    },
+    {
+      "name": "rma_month_picker",
+      "title": "RMA do CREAS: mês escolhido no MonthPicker, com o rótulo dentro do campo",
+      "as_user": "tecnico_creas_rma",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_CREAS_RMA_TECNICO_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_CREAS_RMA_TECNICO_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/protecao-especial/rma-creas"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "creas-rma-filters"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "creas-rma-month"
+          },
+          "note": "abre o MonthPicker"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "month-picker-prev-year"
+          },
+          "timeout_ms": 5000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "month-picker-prev-year"
+          },
+          "note": "ano anterior (sempre dentro do max)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "month-picker-month-12"
+          },
+          "note": "escolhe dezembro"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "creas-rma-month"
+          },
+          "value": "dez/"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"creas-rma-month\"] [data-testid=\"month-picker-prefix\"]"
+          },
+          "value": "Mês de referência"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"creas-rma-filters\"] input[type=\"month\"]"
+          },
+          "value": 0
+        }
+      ]
+    },
+    {
+      "name": "mapa_de_ate",
+      "title": "Mapa Consolidado do CREAS: meses De/Até no MonthPicker e Unidade com prefixo",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/protecao-especial/mapa-creas"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "creas-record-map-filters"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "#creas-map-start [data-testid=\"month-picker-prefix\"]"
+          },
+          "value": "De"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "#creas-map-end [data-testid=\"month-picker-prefix\"]"
+          },
+          "value": "Até"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"creas-record-map-filters\"] input[type=\"month\"]"
+          },
+          "value": 0
+        }
+      ]
+    },
+    {
+      "name": "apuracao_prefixos",
+      "title": "Apuração de atendimentos: Exercício, Mês de referência e Unidade dentro do campo; mês sem número",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/prestacao-contas/apuracao-atendimentos"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "attendance-report-filters"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "#siap-exercise"
+          },
+          "value": "Exercício"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "#siap-month"
+          },
+          "value": "Mês de referência"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "#attendance-report-unit"
+          },
+          "value": "Unidade"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"attendance-report-filters\"] label:not(.sr-only)"
+          },
+          "value": 0,
+          "note": "nenhum rótulo visível acima dos campos"
+        }
+      ]
+    },
+    {
+      "name": "acompanhamentos_motivo",
+      "title": "Acompanhamentos com atenção: segmentado Motivo sem rótulo visível, com aria-label",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/acompanhamentos-atencao"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "follow-ups-attention-filters"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[role=\"group\"][aria-label=\"Motivo\"]"
+          }
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "#follow-ups-attention-reason-label"
+          },
+          "value": 0
+        }
+      ]
+    }
+  ]
+}
