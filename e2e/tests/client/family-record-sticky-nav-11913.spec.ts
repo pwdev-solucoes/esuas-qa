@@ -46,7 +46,20 @@ async function scrollAndMeasure(page: Page, to: number): Promise<Geo> {
     const r = root as HTMLElement;
     const max = r.scrollHeight - r.clientHeight;
     r.scrollTop = Math.min(target, max);
-    await new Promise((res) => setTimeout(res, 250));
+    // Espera por condição: o menu e o contêiner param de se mover por 3 quadros seguidos (máx. ~1s).
+    await new Promise<void>((done) => {
+      let last = "";
+      let still = 0;
+      let frames = 0;
+      const tick = () => {
+        const now = `${nav.getBoundingClientRect().top}|${r.scrollTop}|${nav.dataset.stuck}`;
+        still = now === last ? still + 1 : 0;
+        last = now;
+        if (still >= 3 || ++frames > 60) done();
+        else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
     const n = nav.getBoundingClientRect();
     const rr = r.getBoundingClientRect();
     return {
@@ -87,7 +100,20 @@ async function alignHeading(page: Page, text?: string) {
     if (!heads.length) return null;
     const h = heads[0];
     r.scrollTop += h.getBoundingClientRect().top - nav.getBoundingClientRect().bottom - 20;
-    await new Promise((res) => setTimeout(res, 300));
+    // Espera por condição: o menu e o contêiner param de se mover por 3 quadros seguidos (máx. ~1s).
+    await new Promise<void>((done) => {
+      let last = "";
+      let still = 0;
+      let frames = 0;
+      const tick = () => {
+        const now = `${nav.getBoundingClientRect().top}|${r.scrollTop}|${nav.dataset.stuck}`;
+        still = now === last ? still + 1 : 0;
+        last = now;
+        if (still >= 3 || ++frames > 60) done();
+        else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
     return {
       top: h.getBoundingClientRect().top,
       navBottom: nav.getBoundingClientRect().bottom,
@@ -108,32 +134,51 @@ for (const size of SIZES) {
     test.setTimeout(240_000);
 
     test("(a) menu colado no topo e nas laterais em todas as abas", async ({ page }) => {
+      const checked: string[] = [];
       for (const tab of ALL) {
         await open(page, tab);
         const g0 = await scrollAndMeasure(page, 0);
         const natural = g0.navTop - g0.rootTop;
-        if (g0.max < natural + 2) continue; // aba curta demais para o menu chegar a fixar
+        if (g0.max < natural + 2) {
+          // Aba curta demais para o menu chegar a fixar: registrada, não some em silêncio.
+          test.info().annotations.push({ type: "aba-pulada", description: `${tab}: curta demais para fixar o menu` });
+          continue;
+        }
         const g = await scrollAndMeasure(page, natural + 300);
         expect(g.stuck, `${tab}: data-stuck`).toBe(true);
         expect(Math.abs(g.navTop - g.rootTop), `${tab}: topo`).toBeLessThanOrEqual(1);
         expect(Math.abs(g.navLeft - g.rootLeft), `${tab}: lateral esquerda`).toBeLessThanOrEqual(1);
         expect(Math.abs(g.navRight - g.rootRight), `${tab}: lateral direita`).toBeLessThanOrEqual(1);
+        checked.push(tab);
       }
+      // A geometria tem de ter sido conferida em boa parte das abas (não só pulada).
+      expect(checked.length, `abas conferidas: ${checked.join(", ")}`).toBeGreaterThanOrEqual(Math.ceil(ALL.length / 2));
     });
 
     test("(b) trocar de aba com a página rolada deixa o título abaixo do menu", async ({ page }) => {
+      const checked: string[] = [];
       for (const [group, sections] of Object.entries(GROUPS)) {
         await open(page, sections[0]);
         for (const next of sections.slice(1)) {
           await scrollAndMeasure(page, 600);
           await page.getByTestId(`family-tab-${next}`).click();
           await expect(page.locator(`[data-testid="family-tab-${next}"][aria-selected="true"]`)).toHaveCount(1);
-          await page.waitForTimeout(500);
+          // Espera por condição (não por tempo): o painel da aba renderizado e sem carga pendente.
+          const panel = page.locator(`#family-tabpanel-${next}`);
+          await expect(panel, `${group}/${next}: painel da aba`).toBeVisible({ timeout: 15000 });
+          await expect(panel.locator('[aria-busy="true"]'), `${group}/${next}: carga concluída`).toHaveCount(0, {
+            timeout: 15000,
+          });
           const m = await alignHeading(page);
-          if (!m) continue; // aba sem título de seção
+          if (!m) {
+            test.info().annotations.push({ type: "aba-pulada", description: `${group}/${next}: aba sem título de seção` });
+            continue;
+          }
           expect(m.top, `${group}/${next}: título abaixo do menu`).toBeGreaterThanOrEqual(m.navBottom - 1);
+          checked.push(`${group}/${next}`);
         }
       }
+      expect(checked.length, `trocas conferidas: ${checked.join(", ")}`).toBeGreaterThan(0);
     });
 
     test("(c) Benefícios: título e botões da seção abaixo do menu", async ({ page }) => {
@@ -145,12 +190,18 @@ for (const size of SIZES) {
       expect(m!.top, "título da seção").toBeGreaterThanOrEqual(m!.navBottom - 1);
       const navBottom = m!.navBottom;
       const hb = await heading.boundingBox();
+      expect(hb, "caixa do título").not.toBeNull();
       const buttons = heading.locator("xpath=ancestor::section[1]").getByRole("button");
       const count = await buttons.count();
+      let nearHeading = 0;
       for (let i = 0; i < count; i++) {
         const b = await buttons.nth(i).boundingBox();
-        if (b && Math.abs(b.y - hb!.y) < 120) expect(b.y, `botão ${i} da seção`).toBeGreaterThanOrEqual(navBottom - 1);
+        expect(b, `caixa do botão ${i} da seção`).not.toBeNull();
+        if (Math.abs(b!.y - hb!.y) >= 120) continue; // botão do corpo da seção, longe do cabeçalho
+        expect(b!.y, `botão ${i} da seção`).toBeGreaterThanOrEqual(navBottom - 1);
+        nearHeading++;
       }
+      expect(nearHeading, "botões do cabeçalho da seção conferidos").toBeGreaterThan(0);
     });
   });
 }
