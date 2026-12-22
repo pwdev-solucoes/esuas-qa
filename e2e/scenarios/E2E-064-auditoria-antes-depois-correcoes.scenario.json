@@ -99,6 +99,14 @@
         {
           "action": "click",
           "target": {
+            "by": "testid",
+            "value": "tenant-audit-filters-toggle"
+          },
+          "note": "abre o painel Filtros (recolhido sem filtro aplicado — padrão de listagem)"
+        },
+        {
+          "action": "click",
+          "target": {
             "by": "role",
             "value": "combobox",
             "name": "Tipo de ação"
@@ -242,6 +250,14 @@
         {
           "action": "press",
           "key": "Escape"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "tenant-audit-filters-toggle"
+          },
+          "note": "abre o painel Filtros (recolhido sem filtro aplicado — padrão de listagem)"
         },
         {
           "action": "click",
