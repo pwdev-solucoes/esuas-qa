@@ -13,13 +13,16 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-const data = {};
+const data = {
+  "family_uuid": "00000000-0000-4000-8000-000011552001",
+  "unit_uuid": "00000000-0000-4000-8000-0000000e0001"
+};
 void data;
 
 test.describe('E2E-098 Padrão de listagem do client (01d): paginação fora do card e ações no ⋮ nas abas de detalhe', () => {
   test.use({ baseURL: process.env['CLIENT_BASE_URL'], viewport: { width: 1440, height: 900 } });
   // Preconditions (arrange before running):
-  //   - E2ESeeder aplicado (família com encaminhamentos, atendimentos e anotações; unidade com ações de capacitação)
+  //   - E2ESeeder aplicado (família 00000000-0000-4000-8000-000011552001 com encaminhamento; unidade Centro 00000000-0000-4000-8000-0000000e0001 com histórico de alterações)
   //   - Nenhuma variante grava dados
   //   - No máximo 6 logins do mesmo usuário por minuto (throttle 6,1)
 
@@ -37,11 +40,11 @@ test.describe('E2E-098 Padrão de listagem do client (01d): paginação fora do 
     await page.waitForTimeout(2500);
     // fecha o modal de novidades, se aberto
     await page.keyboard.press('Escape');
-    await page.goto(`/app/cadastros/familias/${env('E2E_CLIENT_FAMILY_UUID')}`);
+    await page.goto(`/app/cadastros/familias/${data.family_uuid}?tab=encaminhamentos`);
+    // detalhe aberto
     await page.waitForURL(new RegExp(escapeRegExp('/app/cadastros/familias/')));
-    await page.getByText('Encaminhamentos').click();
     // aba carregada
-    await page.waitForURL(new RegExp(escapeRegExp('/app/cadastros/familias/')));
+    await expect(page.getByTestId('referral-history')).toBeVisible({ timeout: 15000 });
     // Pagination nunca dentro do card da lista
     await expect(page.locator('section.rounded-xl nav[aria-label*=\'agin\'], section.rounded-xl [data-testid=\'pagination\']')).toHaveCount(0);
     // coluna AÇÕES estreita do padrão
@@ -62,11 +65,11 @@ test.describe('E2E-098 Padrão de listagem do client (01d): paginação fora do 
     await page.waitForTimeout(2500);
     // fecha o modal de novidades, se aberto
     await page.keyboard.press('Escape');
-    await page.goto(`/app/cadastros/familias/${env('E2E_CLIENT_FAMILY_UUID')}`);
+    await page.goto(`/app/cadastros/familias/${data.family_uuid}?tab=atendimentos`);
+    // detalhe aberto
     await page.waitForURL(new RegExp(escapeRegExp('/app/cadastros/familias/')));
-    await page.getByText('Atendimentos').click();
     // aba carregada
-    await page.waitForURL(new RegExp(escapeRegExp('/app/cadastros/familias/')));
+    await expect(page.getByTestId('attendance-history')).toBeVisible({ timeout: 15000 });
     // Pagination nunca dentro do card da lista
     await expect(page.locator('section.rounded-xl nav[aria-label*=\'agin\'], section.rounded-xl [data-testid=\'pagination\']')).toHaveCount(0);
   });
@@ -85,11 +88,11 @@ test.describe('E2E-098 Padrão de listagem do client (01d): paginação fora do 
     await page.waitForTimeout(2500);
     // fecha o modal de novidades, se aberto
     await page.keyboard.press('Escape');
-    await page.goto(`/app/cadastros/familias/${env('E2E_CLIENT_FAMILY_UUID')}`);
+    await page.goto(`/app/cadastros/familias/${data.family_uuid}?tab=anotacoes`);
+    // detalhe aberto
     await page.waitForURL(new RegExp(escapeRegExp('/app/cadastros/familias/')));
-    await page.getByText('Anotações').click();
     // aba carregada
-    await page.waitForURL(new RegExp(escapeRegExp('/app/cadastros/familias/')));
+    await expect(page.getByTestId('family-notes-block')).toBeVisible({ timeout: 15000 });
     // Pagination nunca dentro do card da lista
     await expect(page.locator('section.rounded-xl nav[aria-label*=\'agin\'], section.rounded-xl [data-testid=\'pagination\']')).toHaveCount(0);
   });
@@ -108,11 +111,11 @@ test.describe('E2E-098 Padrão de listagem do client (01d): paginação fora do 
     await page.waitForTimeout(2500);
     // fecha o modal de novidades, se aberto
     await page.keyboard.press('Escape');
-    await page.goto(`/app/unidades/${env('E2E_CLIENT_SOCIAL_UNIT_UUID')}`);
+    await page.goto(`/app/unidades/${data.unit_uuid}?tab=capacitation`);
+    // detalhe aberto
     await page.waitForURL(new RegExp(escapeRegExp('/app/unidades/')));
-    await page.getByText('Capacitação e divulgação').click();
     // aba carregada
-    await page.waitForURL(new RegExp(escapeRegExp('/app/unidades/')));
+    await expect(page.getByRole('heading', { name: 'Capacitação e divulgação', exact: true })).toBeVisible({ timeout: 15000 });
     // Pagination nunca dentro do card da lista
     await expect(page.locator('section.rounded-xl nav[aria-label*=\'agin\'], section.rounded-xl [data-testid=\'pagination\']')).toHaveCount(0);
   });
@@ -131,14 +134,14 @@ test.describe('E2E-098 Padrão de listagem do client (01d): paginação fora do 
     await page.waitForTimeout(2500);
     // fecha o modal de novidades, se aberto
     await page.keyboard.press('Escape');
-    await page.goto(`/app/unidades/${env('E2E_CLIENT_SOCIAL_UNIT_UUID')}`);
+    await page.goto(`/app/unidades/${data.unit_uuid}?tab=history`);
+    // detalhe aberto
     await page.waitForURL(new RegExp(escapeRegExp('/app/unidades/')));
-    await page.getByText('Histórico').click();
     // aba carregada
-    await page.waitForURL(new RegExp(escapeRegExp('/app/unidades/')));
+    await expect(page.getByRole('navigation', { name: 'Paginação', exact: true })).toBeVisible({ timeout: 15000 });
     // Pagination nunca dentro do card da lista
     await expect(page.locator('section.rounded-xl nav[aria-label*=\'agin\'], section.rounded-xl [data-testid=\'pagination\']')).toHaveCount(0);
-    // Pagination padrão visível
-    await expect(page.getByText('Itens por página')).toBeVisible();
+    // Pagination padrão visível (card próprio, nav "Paginação")
+    await expect(page.getByRole('navigation', { name: 'Paginação', exact: true })).toBeVisible();
   });
 });
