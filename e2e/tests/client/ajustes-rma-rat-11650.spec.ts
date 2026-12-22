@@ -323,7 +323,9 @@ test.describe("HU #11650 — ajustes do RMA do CREAS e do Relatório de Atividad
     await dismissPlatformUpdates(page);
     const row2027 = page.getByTestId("art-row").filter({ hasText: "Relatório 2027" });
     const row2026 = page.getByTestId("art-row").filter({ hasText: "Relatório 2026" });
-    await row2027.getByTestId("art-activate").click();
+    // Ações da linha no menu ⋮ (padrão de listagem): abrir e escolher "Ativar".
+    await row2027.getByTestId("art-actions").click();
+    await page.getByTestId("art-activate").click();
     await expect(page.getByTestId("art-replace-dialog")).toContainText("Relatório 2026");
     await expect(page.getByTestId("art-replace-dialog")).toContainText("será inativado");
     await shot(page, "CA10-confirmacao-troca");
@@ -334,7 +336,9 @@ test.describe("HU #11650 — ajustes do RMA do CREAS e do Relatório de Atividad
     await shot(page.getByTestId("art-page"), "CA11-troca-cancelada");
 
     // CA10 — confirmar: o "2027" fica ativo e o "2026" inativo.
-    await row2027.getByTestId("art-activate").click();
+    // Ações da linha no menu ⋮ (padrão de listagem): abrir e escolher "Ativar".
+    await row2027.getByTestId("art-actions").click();
+    await page.getByTestId("art-activate").click();
     await expect(page.getByTestId("art-replace-dialog")).toBeVisible();
     await page.getByTestId("art-replace-confirm").click();
     await expect(row2027.getByTestId("art-status")).toHaveText(/Ativo/);
