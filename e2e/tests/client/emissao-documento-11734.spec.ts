@@ -98,7 +98,9 @@ async function openCorrectionWith(text: string): Promise<Locator> {
       await detail.getByRole("button", { name: "Fechar" }).click();
       await expect(detail).toBeHidden({ timeout: 10_000 });
     }
-    await rows.nth(i).getByTestId("tenant-audit-view-detail").click();
+    // menu ⋮ da linha (padrão de listagem): abre o menu antes de "Ver detalhe"
+    await rows.nth(i).getByTestId("tenant-audit-actions-trigger").click();
+    await rows.nth(i).page().getByTestId("tenant-audit-view-detail").click();
     await expect(detail).toBeVisible({ timeout: 15_000 });
     await page.waitForTimeout(400);
     const changes = detail.getByTestId("audit-value-changes");

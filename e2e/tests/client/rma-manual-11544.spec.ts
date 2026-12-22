@@ -175,7 +175,9 @@ test.describe("US-RMA-02 #11544 — digitação e impressão do RMA do CREAS", (
     const count = await rows.count();
     let found = false;
     for (let i = 0; i < count && !found; i++) {
-      await rows.nth(i).getByTestId("tenant-audit-view-detail").click();
+      // menu ⋮ da linha (padrão de listagem): abre o menu antes de "Ver detalhe"
+      await rows.nth(i).getByTestId("tenant-audit-actions-trigger").click();
+      await rows.nth(i).page().getByTestId("tenant-audit-view-detail").click();
       const detail = page.getByTestId("tenant-audit-detail");
       await expect(detail).toBeVisible();
       await detail.getByTestId("audit-value-changes").waitFor({ state: "visible", timeout: 6_000 }).catch(() => undefined);

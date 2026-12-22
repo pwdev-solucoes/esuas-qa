@@ -279,11 +279,9 @@ test.describe("HU #11729 — Master gere o benefício municipal e as competênci
     await shot(page, "CA03-historico", history);
 
     await open(page, "/app/auditoria");
-    await page
-      .getByTestId("tenant-audit-row")
-      .first()
-      .getByText("Ver detalhe")
-      .click();
+    // menu ⋮ da linha (padrão de listagem): abre o menu antes de "Ver detalhe"
+    await page.getByTestId("tenant-audit-row").first().getByTestId("tenant-audit-actions-trigger").click();
+    await page.getByTestId("tenant-audit-view-detail").click();
     const changes = page.getByTestId("audit-value-changes");
     await expect(changes).toContainText("650");
     await expect(changes).toContainText("600");

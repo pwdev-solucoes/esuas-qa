@@ -255,7 +255,11 @@ test.describe("US-AJ-19 — auditoria com identidade, português e correção (c
       row.getByTestId("tenant-audit-fields").getByText("Integrante", { exact: true }),
     ).toBeVisible();
 
-    await row.getByTestId("tenant-audit-view-detail").click();
+    // menu ⋮ da linha (padrão de listagem): abre o menu antes de "Ver detalhe"
+
+    await row.getByTestId("tenant-audit-actions-trigger").click();
+
+    await row.page().getByTestId("tenant-audit-view-detail").click();
     const detail = master.getByTestId("tenant-audit-detail");
     await expect(detail).toBeVisible({ timeout: 15_000 });
     await expect(detail).toContainText("Condição de trabalho do integrante");
@@ -283,7 +287,9 @@ test.describe("US-AJ-19 — auditoria com identidade, português e correção (c
       .filter({ hasText: "Forma de ingresso" })
       .first();
     await expect(row).toBeVisible({ timeout: 15_000 });
-    await row.getByTestId("tenant-audit-view-detail").click();
+    // menu ⋮ da linha (padrão de listagem): abre o menu antes de "Ver detalhe"
+    await row.getByTestId("tenant-audit-actions-trigger").click();
+    await row.page().getByTestId("tenant-audit-view-detail").click();
 
     const detail = master.getByTestId("tenant-audit-detail");
     await expect(detail).toBeVisible({ timeout: 15_000 });
@@ -315,7 +321,9 @@ test.describe("US-AJ-19 — auditoria com identidade, português e correção (c
       .getByTestId("tenant-audit-row")
       .filter({ hasText: "Descrição do atendimento (conteúdo não exibido)" })
       .first();
-    await row.getByTestId("tenant-audit-view-detail").click();
+    // menu ⋮ da linha (padrão de listagem): abre o menu antes de "Ver detalhe"
+    await row.getByTestId("tenant-audit-actions-trigger").click();
+    await row.page().getByTestId("tenant-audit-view-detail").click();
     const detail = master.getByTestId("tenant-audit-detail");
     await expect(detail).toBeVisible({ timeout: 15_000 });
 

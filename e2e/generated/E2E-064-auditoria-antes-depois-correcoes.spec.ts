@@ -53,8 +53,10 @@ test.describe('E2E-064 Auditoria com antes e depois nas correções e unidade do
     await page.getByRole('option', { name: 'Correção' }).click();
     await page.getByRole('button', { name: 'Filtrar' }).click();
     await page.waitForTimeout(1500);
-    // abre o detalhe da última correção do atendimento (data, tipo e descrição)
-    await page.locator('[data-testid="tenant-audit-row"]:has-text("Correção"):has-text("Data do atendimento") [data-testid="tenant-audit-view-detail"]').click();
+    // abre o menu ⋮ da linha (padrão de listagem)
+    await page.locator('[data-testid="tenant-audit-row"]:has-text("Correção"):has-text("Data do atendimento") [data-testid="tenant-audit-actions-trigger"]').click();
+    // Ver detalhe
+    await page.getByTestId('tenant-audit-view-detail').click();
     await page.waitForTimeout(1500);
     // evento Correção
     await expect(page.locator('[data-testid="tenant-audit-detail-event"]')).toContainText('Correção');
@@ -91,8 +93,10 @@ test.describe('E2E-064 Auditoria com antes e depois nas correções e unidade do
     await page.getByRole('option', { name: 'Correção' }).click();
     await page.getByRole('button', { name: 'Filtrar' }).click();
     await page.waitForTimeout(1500);
-    // abre o detalhe da última correção do atendimento (data, tipo e descrição)
-    await page.locator('[data-testid="tenant-audit-row"]:has-text("Correção"):has-text("Data do atendimento") [data-testid="tenant-audit-view-detail"]').click();
+    // abre o menu ⋮ da linha (padrão de listagem)
+    await page.locator('[data-testid="tenant-audit-row"]:has-text("Correção"):has-text("Data do atendimento") [data-testid="tenant-audit-actions-trigger"]').click();
+    // Ver detalhe
+    await page.getByTestId('tenant-audit-view-detail').click();
     await page.waitForTimeout(1500);
     // unidade do registro (CA10)
     await expect(page.locator('[data-testid="tenant-audit-detail-unit"]')).toContainText('CRAS Centro');

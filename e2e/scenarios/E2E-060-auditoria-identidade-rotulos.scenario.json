@@ -99,9 +99,17 @@
           "action": "click",
           "target": {
             "by": "css",
-            "value": "[data-testid=\"tenant-audit-row\"]:has-text(\"Correção\"):has-text(\"Forma de ingresso\") [data-testid=\"tenant-audit-view-detail\"]"
+            "value": "[data-testid=\"tenant-audit-row\"]:has-text(\"Correção\"):has-text(\"Forma de ingresso\") [data-testid=\"tenant-audit-actions-trigger\"]"
           },
-          "note": "abre o detalhe da correção do ingresso"
+          "note": "abre o menu ⋮ da linha (padrão de listagem)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "tenant-audit-view-detail"
+          },
+          "note": "Ver detalhe"
         },
         {
           "action": "wait",
