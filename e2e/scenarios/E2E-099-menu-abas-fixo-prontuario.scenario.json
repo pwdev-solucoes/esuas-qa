@@ -1,0 +1,824 @@
+{
+  "schema_version": 1,
+  "id": "E2E-099",
+  "title": "HU #11913: menu de abas do prontuário em todas as abas dos dois níveis",
+  "description": "Plano 11913-revisao-visual-02-correcoes (BR-007). Cada variante abre uma aba do prontuário (família fictícia da massa E2E) e confere o menu de dois níveis e a aba ativa. A geometria do menu fixo (colado no topo e nas laterais, título abaixo do menu ao trocar de aba, Benefícios) não cabe no DSL declarativo e é conferida em 1366x768 e 1920x1080 por tests/client/family-record-sticky-nav-11913.spec.ts. Sem login por variante: usa a sessão de tenant do project chromium-tenant. Nenhuma variante grava dados nem exibe dado pessoal.",
+  "feature_slug": "11913-revisao-visual-02-correcoes",
+  "ac_refs": [
+    "AC-006"
+  ],
+  "priority": "P1",
+  "tags": [
+    "client",
+    "prontuario",
+    "menu-abas",
+    "regressao"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/app",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "users": [
+      {
+        "role": "master",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_MASTER_CPF",
+          "password": "E2E_CLIENT_MASTER_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "E2ESeeder aplicado (família 00000000-0000-4000-8000-000011552001)",
+      "Sessão de tenant pré-autenticada (project chromium-tenant)",
+      "Nenhuma variante grava dados"
+    ]
+  },
+  "data": {
+    "family_uuid": "00000000-0000-4000-8000-000011552001"
+  },
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Prontuário → familia → resumo: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=resumo"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-familia"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-resumo'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    },
+    {
+      "name": "composicao",
+      "title": "Prontuário → familia → composicao: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=composicao"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-familia"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-composicao'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    },
+    {
+      "name": "vulnerabilidades",
+      "title": "Prontuário → familia → vulnerabilidades: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=vulnerabilidades"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-familia"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-vulnerabilidades'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    },
+    {
+      "name": "anotacoes",
+      "title": "Prontuário → familia → anotacoes: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=anotacoes"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-familia"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-anotacoes'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    },
+    {
+      "name": "habitacao",
+      "title": "Prontuário → diagnostico → habitacao: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=habitacao"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-diagnostico"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-habitacao'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    },
+    {
+      "name": "trabalho_renda",
+      "title": "Prontuário → diagnostico → trabalho-renda: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=trabalho-renda"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-diagnostico"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-trabalho-renda'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    },
+    {
+      "name": "saude",
+      "title": "Prontuário → diagnostico → saude: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=saude"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-diagnostico"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-saude'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    },
+    {
+      "name": "convivencia",
+      "title": "Prontuário → diagnostico → convivencia: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=convivencia"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-diagnostico"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-convivencia'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    },
+    {
+      "name": "condicionalidades",
+      "title": "Prontuário → diagnostico → condicionalidades: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=condicionalidades"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-diagnostico"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-condicionalidades'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    },
+    {
+      "name": "ingresso",
+      "title": "Prontuário → atendimento → ingresso: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=ingresso"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-atendimento"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-ingresso'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    },
+    {
+      "name": "atendimentos",
+      "title": "Prontuário → atendimento → atendimentos: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=atendimentos"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-atendimento"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-atendimentos'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    },
+    {
+      "name": "encaminhamentos",
+      "title": "Prontuário → atendimento → encaminhamentos: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=encaminhamentos"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-atendimento"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-encaminhamentos'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    },
+    {
+      "name": "acompanhamento",
+      "title": "Prontuário → atendimento → acompanhamento: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=acompanhamento"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-atendimento"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-acompanhamento'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    },
+    {
+      "name": "participacao",
+      "title": "Prontuário → atendimento → participacao: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=participacao"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-atendimento"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-participacao'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    },
+    {
+      "name": "beneficios",
+      "title": "Prontuário → atendimento → beneficios: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=beneficios"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-atendimento"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-beneficios'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    },
+    {
+      "name": "acompanhamento_beneficio",
+      "title": "Prontuário → atendimento → acompanhamento-beneficio: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=acompanhamento-beneficio"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-atendimento"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-acompanhamento-beneficio'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    },
+    {
+      "name": "documentos",
+      "title": "Prontuário → atendimento → documentos: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=documentos"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-atendimento"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-documentos'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    },
+    {
+      "name": "violencia",
+      "title": "Prontuário → pse → violencia: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=violencia"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-pse"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-violencia'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    },
+    {
+      "name": "medidas_socioeducativas",
+      "title": "Prontuário → pse → medidas-socioeducativas: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=medidas-socioeducativas"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-pse"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-medidas-socioeducativas'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    },
+    {
+      "name": "acolhimento",
+      "title": "Prontuário → pse → acolhimento: menu de abas visível e aba ativa",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=acolhimento"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-record-nav"
+          },
+          "timeout_ms": 15000,
+          "note": "menu de abas carregado"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "family-tab-group-pse"
+          },
+          "note": "nível 1: grupo visível"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid='family-tab-acolhimento'][aria-selected='true']"
+          },
+          "value": 1,
+          "note": "nível 2: aba ativa marcada"
+        }
+      ]
+    }
+  ]
+}
