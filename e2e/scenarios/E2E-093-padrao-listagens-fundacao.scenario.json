@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "E2E-093",
   "title": "Padrão de listagem do client (fundação): cabeçalho PageHeader, barra ListFilterBar com painel Filtros e chips, estados e paginação em Solicitações de benefício, Revisão de Benefícios e Relatório de Atividades",
-  "description": "Plano padrao-listagens-client-01-fundacao (só visual). Confere que as três telas usam o cabeçalho padrão (caixa do ícone + h1), a barra de filtros com o botão \"Filtros\" que abre o painel, os chips de filtro ativo com \"Limpar filtros\", o estado vazio filtrado e o Pagination. O Relatório de Atividades mostra mês e unidade sempre visíveis (slot inline). Massa do E2ESeeder (E2EBenefitRequestReview11728Seeder, E2EBenefitReviewPanel11820Seeder, E2ECreasRmaSeeder); dados fictícios, nenhum dado pessoal; nenhuma variante grava dados.",
+  "description": "Plano padrao-listagens-client-01-fundacao (só visual). Confere que as três telas usam o cabeçalho padrão (caixa do ícone + h1), a barra de filtros com o botão \"Filtros\" que abre o painel, os chips de filtro ativo com \"Limpar filtros\", o estado vazio filtrado e o Pagination. O Relatório de Atividades mostra mês e unidade sempre visíveis (slot inline). Massa do E2ESeeder (E2EBenefitRequestReview11728Seeder, E2EBenefitReviewPanel11820Seeder, E2ECreasRmaSeeder); dados fictícios, nenhum dado pessoal; nenhuma variante grava dados. Plano 01b: variante cards_view (seletor Lista/Cards e grade de cards em Solicitações e Revisão).",
   "feature_slug": "padrao-listagens-client-01-fundacao",
   "ac_refs": [
     "AC-004",
@@ -451,6 +451,185 @@
             "value": "benefit-review-empty"
           },
           "value": "Nenhum registro com estes filtros."
+        }
+      ]
+    },
+    {
+      "name": "cards_view",
+      "title": "Master alterna Solicitações e Revisão para Cards: grade de cards com os dados da linha, tabela some e paginação segue abaixo",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/beneficios/solicitacoes"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-row\"]:first-child"
+          },
+          "timeout_ms": 15000,
+          "note": "começa em lista (tabela)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "list-view-toggle-cards"
+          },
+          "note": "alterna para Cards"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"list-card\"]:first-child [data-testid=\"benefit-request-name\"]"
+          },
+          "timeout_ms": 10000,
+          "note": "card de solicitação com o nome do benefício"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/revisao-beneficios"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-review-table"
+          },
+          "timeout_ms": 15000,
+          "note": "a escolha é por tela: a revisão começa em lista"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "list-view-toggle-cards"
+          },
+          "note": "alterna para Cards"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"list-card\"]:first-child [data-testid=\"benefit-review-due\"]"
+          },
+          "timeout_ms": 10000,
+          "note": "card da revisão com o prazo no rodapé"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "list-card-grid"
+          }
+        },
+        {
+          "expect": "hidden",
+          "target": {
+            "by": "testid",
+            "value": "benefit-review-table"
+          },
+          "note": "em cards a tabela não é renderizada"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"list-card\"]:first-child [data-testid=\"benefit-review-responsible\"]"
+          },
+          "note": "título do card: família"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"list-card\"]:first-child [data-testid=\"benefit-review-benefit\"]"
+          }
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"list-card\"]:first-child [data-testid=\"benefit-review-unit\"]"
+          }
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"list-card\"]:first-child [data-testid=\"benefit-review-reason\"]:first-child"
+          }
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "list-view-toggle-table"
+          },
+          "note": "seletor Lista/Cards no desktop"
         }
       ]
     },

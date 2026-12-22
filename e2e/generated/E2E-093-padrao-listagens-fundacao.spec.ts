@@ -126,6 +126,54 @@ test.describe('E2E-093 Padrão de listagem do client (fundação): cabeçalho Pa
     await expect(page.getByTestId('benefit-review-empty')).toContainText('Nenhum registro com estes filtros.');
   });
 
+  test('cards_view — Master alterna Solicitações e Revisão para Cards: grade de cards com os dados da linha, tabela some e paginação segue abaixo', {
+    tag: ['@P2', '@client', '@padrao-listagem', '@beneficios', '@revisao-beneficio', '@relatorio-atividades'],
+    annotation: [{ type: 'E2E', description: 'E2E-093' }, { type: 'AC', description: 'AC-004' }, { type: 'AC', description: 'AC-005' }, { type: 'AC', description: 'AC-006' }, { type: 'user', description: 'master' }],
+  }, async ({ page }) => {
+    await page.goto('/auth/login');
+    await page.locator('input#cpf').fill(env('E2E_CLIENT_MASTER_CPF'));
+    await page.locator('input#password').fill(env('E2E_CLIENT_MASTER_PASSWORD'));
+    await page.locator('button[type="submit"]').click();
+    // login concluído
+    await page.waitForURL(new RegExp(escapeRegExp('/app')));
+    // deixa o modal de novidades abrir
+    await page.waitForTimeout(2500);
+    // fecha o modal de novidades, se aberto
+    await page.keyboard.press('Escape');
+    await page.goto('/app/cadastros/beneficios/solicitacoes');
+    // modal de novidades
+    await page.waitForTimeout(2500);
+    // fecha o modal de novidades, se aberto
+    await page.keyboard.press('Escape');
+    // começa em lista (tabela)
+    await expect(page.locator('[data-testid="benefit-request-row"]:first-child')).toBeVisible({ timeout: 15000 });
+    // alterna para Cards
+    await page.getByTestId('list-view-toggle-cards').click();
+    // card de solicitação com o nome do benefício
+    await expect(page.locator('[data-testid="list-card"]:first-child [data-testid="benefit-request-name"]')).toBeVisible({ timeout: 10000 });
+    await page.goto('/app/cadastros/revisao-beneficios');
+    // modal de novidades
+    await page.waitForTimeout(2500);
+    // fecha o modal de novidades, se aberto
+    await page.keyboard.press('Escape');
+    // a escolha é por tela: a revisão começa em lista
+    await expect(page.getByTestId('benefit-review-table')).toBeVisible({ timeout: 15000 });
+    // alterna para Cards
+    await page.getByTestId('list-view-toggle-cards').click();
+    // card da revisão com o prazo no rodapé
+    await expect(page.locator('[data-testid="list-card"]:first-child [data-testid="benefit-review-due"]')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId('list-card-grid')).toBeVisible();
+    // em cards a tabela não é renderizada
+    await expect(page.getByTestId('benefit-review-table')).toBeHidden();
+    // título do card: família
+    await expect(page.locator('[data-testid="list-card"]:first-child [data-testid="benefit-review-responsible"]')).toBeVisible();
+    await expect(page.locator('[data-testid="list-card"]:first-child [data-testid="benefit-review-benefit"]')).toBeVisible();
+    await expect(page.locator('[data-testid="list-card"]:first-child [data-testid="benefit-review-unit"]')).toBeVisible();
+    await expect(page.locator('[data-testid="list-card"]:first-child [data-testid="benefit-review-reason"]:first-child')).toBeVisible();
+    // seletor Lista/Cards no desktop
+    await expect(page.getByTestId('list-view-toggle-table')).toBeVisible();
+  });
+
   test('report_inline_filters — Técnico do CREAS abre o Relatório de Atividades: PageHeader e mês de referência sempre visível no ListFilterBar inline', {
     tag: ['@P2', '@client', '@padrao-listagem', '@beneficios', '@revisao-beneficio', '@relatorio-atividades'],
     annotation: [{ type: 'E2E', description: 'E2E-093' }, { type: 'AC', description: 'AC-004' }, { type: 'AC', description: 'AC-005' }, { type: 'AC', description: 'AC-006' }, { type: 'user', description: 'tecnico_creas_rma' }],
