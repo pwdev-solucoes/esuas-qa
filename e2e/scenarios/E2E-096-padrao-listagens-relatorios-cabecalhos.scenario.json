@@ -1,0 +1,435 @@
+{
+  "schema_version": 1,
+  "id": "E2E-096",
+  "title": "Padrão de listagem do client (04): cabeçalho, filtros e estados nos relatórios e cabeçalhos das listas",
+  "description": "Plano padrao-listagens-client-04-relatorios-cabecalhos (só visual). O Master percorre as seis listas com cabeçalho ajustado e os relatórios (apuração de atendimentos, Mapa do CREAS, capacitação), todos com o PageHeader (caixa do ícone); a capacitação tem um único h1 e não ganha o seletor Lista/Cards. O Master de uma organização sem unidades vê o estado vazio da apuração no TableStatusMessage. Massa do E2ESeeder; dados fictícios, nenhum dado pessoal; nenhuma variante grava dados.",
+  "feature_slug": "padrao-listagens-client-04-relatorios-cabecalhos",
+  "ac_refs": [
+    "AC-001",
+    "AC-002",
+    "AC-003",
+    "AC-004",
+    "AC-005",
+    "AC-006"
+  ],
+  "priority": "P2",
+  "tags": [
+    "client",
+    "padrao-listagem",
+    "relatorios",
+    "page-header"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "users": [
+      {
+        "role": "master",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_MASTER_CPF",
+          "password": "E2E_CLIENT_MASTER_PASSWORD"
+        }
+      },
+      {
+        "role": "empty_master",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_EMPTY_MASTER_CPF",
+          "password": "E2E_CLIENT_EMPTY_MASTER_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "E2ESeeder aplicado (organização E2E com CRAS/CREAS; organização vazia com Master próprio)",
+      "Nenhuma variante grava dados",
+      "No máximo 6 logins do mesmo usuário por minuto (throttle 6,1)"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Master: seis listas e três relatórios com PageHeader; capacitação com um h1 e sem Lista/Cards",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadunico-imports"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-icon"
+          },
+          "timeout_ms": 15000,
+          "note": "Cadúnico: PageHeader (AC-005)"
+        },
+        {
+          "action": "goto",
+          "value": "/app/qualificacao-territorial"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-icon"
+          },
+          "timeout_ms": 15000,
+          "note": "Inconsistências: PageHeader (AC-005)"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/profissionais"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-icon"
+          },
+          "timeout_ms": 15000,
+          "note": "Profissionais SUAS: PageHeader (AC-005)"
+        },
+        {
+          "action": "goto",
+          "value": "/app/entidades"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-icon"
+          },
+          "timeout_ms": 15000,
+          "note": "Entidades: PageHeader (AC-005)"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/profissionais-municipais"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-icon"
+          },
+          "timeout_ms": 15000,
+          "note": "Profissionais municipais: PageHeader (AC-005)"
+        },
+        {
+          "action": "goto",
+          "value": "/app/legal-documents"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-icon"
+          },
+          "timeout_ms": 15000,
+          "note": "Documentos legais: PageHeader (AC-005)"
+        },
+        {
+          "action": "goto",
+          "value": "/app/prestacao-contas/apuracao-atendimentos"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-icon"
+          },
+          "timeout_ms": 15000,
+          "note": "Apuração de atendimentos: PageHeader (AC-001)"
+        },
+        {
+          "action": "goto",
+          "value": "/app/protecao-especial/mapa-creas"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-icon"
+          },
+          "timeout_ms": 15000,
+          "note": "Mapa do CREAS: PageHeader (AC-003)"
+        },
+        {
+          "action": "goto",
+          "value": "/app/prestacao-contas/capacitacao"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-icon"
+          },
+          "timeout_ms": 15000,
+          "note": "Capacitação: PageHeader na página (AC-004)"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "page-header-icon"
+          },
+          "note": "caixa 11×11 do PageHeader"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "main h1"
+          },
+          "value": 1,
+          "note": "h1 só no PageHeader da página (saiu do CapacitationTallyView)"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "capacitation-tally-view"
+          }
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "list-view-toggle"
+          },
+          "value": 0,
+          "note": "relatórios não ganham Lista/Cards (AC-009)"
+        }
+      ]
+    },
+    {
+      "name": "empty_state",
+      "title": "Organização sem unidades: apuração mostra o vazio no TableStatusMessage, sob o PageHeader",
+      "as_user": "empty_master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_EMPTY_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_EMPTY_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/prestacao-contas/apuracao-atendimentos"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-icon"
+          },
+          "timeout_ms": 15000,
+          "note": "Apuração de atendimentos de organização sem unidades"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "attendance-report-empty"
+          },
+          "note": "testid do vazio preservado"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "main h1"
+          },
+          "value": 1
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "list-view-toggle"
+          },
+          "value": 0
+        }
+      ]
+    }
+  ]
+}

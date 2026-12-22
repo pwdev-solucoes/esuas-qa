@@ -5,6 +5,20 @@ import * as path from "node:path";
 import { loginAsTenantUser } from "../../fixtures/tenant-auth";
 import { dismissPlatformUpdates } from "../../helpers/platform-updates";
 
+/** MonthPicker (plano 01c): abre o gatilho, navega até o ano e clica no mês (`YYYY-MM`). */
+async function pickMonth(page: Page, testId: string, value: string): Promise<void> {
+  const [year, month] = value.split("-").map(Number);
+  await page.getByTestId(testId).click();
+  const yearLabel = page.getByTestId("month-picker-year");
+  await expect(yearLabel).toBeVisible();
+  for (let i = 0; i < 20; i++) {
+    const shown = Number((await yearLabel.textContent())?.trim());
+    if (shown === year) break;
+    await page.getByTestId(shown > year ? "month-picker-prev-year" : "month-picker-next-year").click();
+  }
+  await page.getByTestId(`month-picker-month-${month}`).click();
+}
+
 /**
  * HU #11650 — ajustes do RMA do CREAS e do Relatório de Atividades, no frontend do TENANT.
  * Spec MANUAL de dois logins (⚠️ `throttle:6,1`): o cenário declarativo E2E-062 cobre o menu,
@@ -331,7 +345,7 @@ test.describe("HU #11650 — ajustes do RMA do CREAS e do Relatório de Atividad
     // declara o que conta junto do selo "Calculada".
     await page.goto(REPORT_ROUTE);
     await dismissPlatformUpdates(page);
-    await page.getByTestId("activity-report-month").fill("2026-10");
+    await pickMonth(page, "activity-report-month", "2026-10");
     const unitSelect = page.getByTestId("activity-report-unit");
     if ((await unitSelect.count()) > 0) {
       await unitSelect.click();

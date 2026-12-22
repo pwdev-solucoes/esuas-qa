@@ -5,6 +5,20 @@ import * as path from "node:path";
 import { loginAsTenantUser } from "../../fixtures/tenant-auth";
 import { dismissPlatformUpdates } from "../../helpers/platform-updates";
 
+/** MonthPicker (plano 01c): abre o gatilho, navega até o ano e clica no mês (`YYYY-MM`). */
+async function pickMonth(page: Page, testId: string, value: string): Promise<void> {
+  const [year, month] = value.split("-").map(Number);
+  await page.getByTestId(testId).click();
+  const yearLabel = page.getByTestId("month-picker-year");
+  await expect(yearLabel).toBeVisible();
+  for (let i = 0; i < 20; i++) {
+    const shown = Number((await yearLabel.textContent())?.trim());
+    if (shown === year) break;
+    await page.getByTestId(shown > year ? "month-picker-prev-year" : "month-picker-next-year").click();
+  }
+  await page.getByTestId(`month-picker-month-${month}`).click();
+}
+
 /**
  * US-RAT-02 (HU #11546) — Relatório de Atividades do mês, frontend do TENANT.
  * Spec MANUAL (o cenário E2E-053 cobre CA01, CA02, CA03 e CA06 sem prints; aqui ficam CA04, CA05 e
@@ -110,7 +124,7 @@ test.describe("US-RAT-02 #11546 — Relatório de Atividades do mês", () => {
 
     await page.goto(ROUTE);
     await dismissPlatformUpdates(page);
-    await page.getByTestId("activity-report-month").fill(MONTH);
+    await pickMonth(page, "activity-report-month", MONTH);
     await expect(page.getByTestId("activity-report-header")).toBeVisible();
 
     // CA01 — o mês aberto: B.6 apurada pelo sistema (4) e as digitadas "Não informado".
@@ -158,7 +172,7 @@ test.describe("US-RAT-02 #11546 — Relatório de Atividades do mês", () => {
 
     await page.goto(ROUTE);
     await dismissPlatformUpdates(page);
-    await page.getByTestId("activity-report-month").fill(MONTH);
+    await pickMonth(page, "activity-report-month", MONTH);
     await expect(page.getByTestId("activity-report-header")).toBeVisible();
     await expect(page.getByTestId("activity-report-header")).toContainText(/E2E CREAS RMA/);
     const b6 = page.getByTestId("activity-report-line").filter({ hasText: "B.6" });
@@ -187,7 +201,7 @@ test.describe("US-RAT-02 #11546 — Relatório de Atividades do mês", () => {
 
     await page.goto(ROUTE);
     await dismissPlatformUpdates(page);
-    await page.getByTestId("activity-report-month").fill(MONTH);
+    await pickMonth(page, "activity-report-month", MONTH);
 
     // CA04 — unidade do CRAS sem modelo: sem tabela e sem botões.
     const missing = page.getByTestId("activity-report-template-missing");

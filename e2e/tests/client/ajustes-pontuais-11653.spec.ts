@@ -210,6 +210,8 @@ test.describe("HU #11653 — Partes A, C, D e E (client)", () => {
   test("CA06 — retorno direto da linha: a primeira some de Recebidos", async () => {
     const row = creas.getByTestId(`pending-referral-row-${REFERRALS[0]}`);
     await expect(row).toBeVisible();
+    // Ações da linha no menu ⋮ (padrão de listagem).
+    await creas.getByTestId(`pending-referral-actions-${REFERRALS[0]}`).click();
     await creas.getByTestId(`pending-referral-return-${REFERRALS[0]}`).click();
     await creas.getByTestId("counter-reference-note").fill("Retorno E2E #11653: família atendida.");
     await creas.getByTestId("counter-reference-outcome").click();

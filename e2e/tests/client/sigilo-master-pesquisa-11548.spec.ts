@@ -200,9 +200,12 @@ test.describe("US-AJ-13 #11548 — sigilo do Master e pesquisa por CPF", () => {
   test("CA07 — o Master pesquisa o CPF da família escondida e vê a linha com Visualizar Família", async ({}, testInfo) => {
     const page = shared!;
     await searchByCpf(page, HIDDEN_CPF!);
+    // "Visualizar Família" fica no menu ⋮ da linha (padrão de listagem).
+    await page.getByTestId("person-search-actions").first().click({ timeout: 15_000 });
     await expect(
-      page.getByRole("button", { name: /visualizar família/i }).first(),
+      page.getByRole("menuitem", { name: /visualizar família/i }).first(),
     ).toBeVisible({ timeout: 15_000 });
+    await page.keyboard.press("Escape");
     await expect(page.getByTestId("global-person-absent")).toHaveCount(0);
     await captureEvidence(page, testInfo, EVIDENCE_SLUG);
   });
@@ -219,8 +222,9 @@ test.describe("US-AJ-13 #11548 — sigilo do Master e pesquisa por CPF", () => {
     await expect(page.getByTestId("global-person-link")).toHaveCount(0);
     await expect(page.getByText(/já está cadastrada/i)).toHaveCount(0);
     await expect(page.getByText(/vincular/i)).toHaveCount(0);
+    await expect(page.getByTestId("person-search-actions")).toHaveCount(0);
     await expect(
-      page.getByRole("button", { name: /visualizar família/i }),
+      page.getByRole("menuitem", { name: /visualizar família/i }),
     ).toHaveCount(0);
     await captureEvidence(page, testInfo, EVIDENCE_SLUG);
   });
