@@ -54,9 +54,11 @@ test.describe('E2E-088 Fila de visitas: incluir pelo prontuário e agendar, moti
     await page.getByTestId('cover-home-visit-open-item').click();
     await page.waitForURL(new RegExp(escapeRegExp('/app/visitas')));
     // botão Agendar da linha destacada (a massa tem outros itens na fila)
-    await expect(page.locator('tr.bg-primary\\/5 [data-testid^="home-visit-schedule-"]')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('tr.bg-primary\\/5 [data-testid^="home-visit-actions-"]')).toBeVisible({ timeout: 15000 });
+    // abre o menu ⋮ da linha (padrão de listagem)
+    await page.locator('tr.bg-primary\\/5 [data-testid^="home-visit-actions-"]').click();
     // Agendar na linha destacada (o item recém-incluído)
-    await page.locator('tr.bg-primary\\/5 [data-testid^="home-visit-schedule-"]').click();
+    await page.locator('[role="menu"] [data-testid^="home-visit-schedule-"]').click();
     await page.getByTestId('schedule-home-visit-date').fill('2027-12-31');
     await page.getByTestId('schedule-home-visit-responsible').click();
     // primeiro técnico com lotação vigente na unidade
@@ -93,7 +95,9 @@ test.describe('E2E-088 Fila de visitas: incluir pelo prontuário e agendar, moti
     await page.waitForTimeout(2500);
     // fecha o modal de novidades, se aberto
     await page.keyboard.press('Escape');
-    await expect(page.getByTestId('home-visit-cancel-00000000-0000-4000-8000-000011868101')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('home-visit-actions-00000000-0000-4000-8000-000011868101')).toBeVisible({ timeout: 15000 });
+    // abre o menu ⋮ da linha (padrão de listagem)
+    await page.getByTestId('home-visit-actions-00000000-0000-4000-8000-000011868101').click();
     await page.getByTestId('home-visit-cancel-00000000-0000-4000-8000-000011868101').click();
     await page.getByTestId('cancel-home-visit-reason').fill('ab');
     await page.getByTestId('cancel-home-visit-confirm').click();

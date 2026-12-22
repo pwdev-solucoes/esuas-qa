@@ -430,6 +430,14 @@
           "action": "wait",
           "timeout_ms": 1500,
           "note": "aguarda a relação carregar"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-toggle"
+          },
+          "note": "a Unidade fica no painel Filtros recolhido (padrão de listagem)"
         }
       ],
       "assertions": [
@@ -437,9 +445,9 @@
           "expect": "visible",
           "target": {
             "by": "css",
-            "value": "[data-testid^=\"follow-up-attention-row-\"]:has-text(\"${data.unit_creas}\")"
+            "value": "[data-testid^=\"follow-up-attention-row-\"]:has-text(\"${data.unit_creas}\") >> nth=0"
           },
-          "note": "linha da unidade CREAS (CA09)"
+          "note": "linha da unidade CREAS (CA09) — a massa acumulada tem várias linhas do CREAS"
         },
         {
           "expect": "visible",
