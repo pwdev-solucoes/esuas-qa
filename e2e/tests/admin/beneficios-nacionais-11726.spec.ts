@@ -287,7 +287,8 @@ test.describe('HU #11726 — Benefícios nacionais com competências (Painel Glo
     await openList(page);
     const row = page.getByTestId(`nb-row-${AUXILIO_GAS}`);
     await expect(row.getByTestId('nb-inactive-badge')).toHaveCount(0);
-    await row.getByTestId('nb-toggle-active').click();
+    await row.getByTestId('nb-actions-trigger').click();
+    await page.getByTestId('nb-toggle-active').click();
     await expect(page.getByTestId('nb-toggle-dialog')).toBeVisible();
     await shot(page, 'ca09-dialogo-inativar');
     await page.getByTestId('nb-toggle-confirm').click();
@@ -299,7 +300,8 @@ test.describe('HU #11726 — Benefícios nacionais com competências (Painel Glo
     await openList(page);
     const row = page.getByTestId(`nb-row-${ENGANO}`);
     await expect(row).toBeVisible();
-    await row.getByTestId('nb-remove').click();
+    await row.getByTestId('nb-actions-trigger').click();
+    await page.getByTestId('nb-remove').click();
     await expect(page.getByTestId('nb-delete-dialog')).toBeVisible();
     await shot(page, 'ca10-dialogo-excluir');
     await page.getByTestId('nb-delete-confirm').click();
@@ -320,8 +322,13 @@ test.describe('HU #11726 — Benefícios nacionais com competências (Painel Glo
       await dismissPlatformUpdates(page);
 
       await openList(page);
-      await expect(page.getByTestId('nb-view').first()).toBeVisible();
-      for (const id of ['nb-new', 'nb-toggle-active', 'nb-remove']) await expect(page.getByTestId(id)).toHaveCount(0);
+      await expect(page.getByTestId('nb-actions-trigger').first()).toBeVisible();
+      await expect(page.getByTestId('nb-new')).toHaveCount(0);
+      // o menu de ações da linha só oferece "Ver detalhe"
+      await page.getByTestId('nb-actions-trigger').first().click();
+      await expect(page.getByTestId('nb-view')).toBeVisible();
+      for (const id of ['nb-toggle-active', 'nb-remove']) await expect(page.getByTestId(id)).toHaveCount(0);
+      await page.keyboard.press('Escape');
       await shot(page, 'ca11-lista-somente-consulta');
 
       await open(page, `/app/national-benefits/${BPC}`);
