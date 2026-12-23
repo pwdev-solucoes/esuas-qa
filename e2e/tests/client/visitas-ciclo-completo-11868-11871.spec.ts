@@ -133,6 +133,9 @@ test("ciclo completo: mapa → lote → roteiro → visita feita → item realiz
   await page.getByTestId("attendance-form-date").fill(isoDate(-1));
   await page.getByTestId("attendance-people-list").locator('input[type="checkbox"]').first().click();
   await page.getByTestId("attendance-form-description").fill("Visita domiciliar do ciclo completo E2E.");
+  // O tipo 7 só é resolvido quando as opções da NOVA data voltam (a data troca reconsulta as
+  // opções): sem esperar, o submit sai antes e a tela recusa com "Escolha o tipo de atendimento".
+  await expect(page.getByTestId("attendance-form-type")).toContainText(/^\s*7\b/, { timeout: 15_000 });
   await shot(page, "ciclo-04-formulario-visita");
   await page.getByTestId("attendance-form-submit").click();
   await expect(page.locator("body")).toContainText("Visita registrada e item da fila concluído.", { timeout: 15_000 });
