@@ -140,7 +140,9 @@ async function openRow(page: Page, row: Locator): Promise<Locator> {
   await closeDetail(page);
   const first = row.first();
   await expect(first).toBeVisible({ timeout: 15_000 });
-  await first.getByTestId("tenant-audit-view-detail").click();
+  // menu ⋮ da linha (padrão de listagem): abre o menu antes de "Ver detalhe"
+  await first.getByTestId("tenant-audit-actions-trigger").click();
+  await first.page().getByTestId("tenant-audit-view-detail").click();
   const detail = detailOf(page);
   await expect(detail).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(500);
@@ -155,7 +157,9 @@ async function openCorrectionWith(page: Page, text: string): Promise<Locator> {
   const count = await rows.count();
   for (let i = 0; i < count; i++) {
     await closeDetail(page);
-    await rows.nth(i).getByTestId("tenant-audit-view-detail").click();
+    // menu ⋮ da linha (padrão de listagem): abre o menu antes de "Ver detalhe"
+    await rows.nth(i).getByTestId("tenant-audit-actions-trigger").click();
+    await rows.nth(i).page().getByTestId("tenant-audit-view-detail").click();
     const detail = detailOf(page);
     await expect(detail).toBeVisible({ timeout: 15_000 });
     await page.waitForTimeout(400);

@@ -179,6 +179,8 @@ test.describe("HU #11552 — responsável técnico, data futura e retorno direto
     const row = page.getByTestId(`pending-referral-row-${REFERRAL_RURAL}`);
     const returnBtn = page.getByTestId(`pending-referral-return-${REFERRAL_RURAL}`);
     await expect(row).toBeVisible();
+    // Ações da linha no menu ⋮ (padrão de listagem).
+    await page.getByTestId(`pending-referral-actions-${REFERRAL_RURAL}`).click();
     await expect(returnBtn).toBeVisible();
     await shot(page, "CA04b-pendentes-registrar-retorno");
 

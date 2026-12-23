@@ -99,6 +99,14 @@
         {
           "action": "click",
           "target": {
+            "by": "testid",
+            "value": "tenant-audit-filters-toggle"
+          },
+          "note": "abre o painel Filtros (recolhido sem filtro aplicado — padrão de listagem)"
+        },
+        {
+          "action": "click",
+          "target": {
             "by": "role",
             "value": "combobox",
             "name": "Tipo de ação"
@@ -158,9 +166,17 @@
           "action": "click",
           "target": {
             "by": "css",
-            "value": "[data-testid=\"tenant-audit-row\"]:has-text(\"Correção\"):has-text(\"Data do atendimento\") [data-testid=\"tenant-audit-view-detail\"]"
+            "value": "[data-testid=\"tenant-audit-row\"]:has-text(\"Correção\"):has-text(\"Data do atendimento\") [data-testid=\"tenant-audit-actions-trigger\"]"
           },
-          "note": "abre o detalhe da última correção do atendimento (data, tipo e descrição)"
+          "note": "abre o menu ⋮ da linha (padrão de listagem)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "tenant-audit-view-detail"
+          },
+          "note": "Ver detalhe"
         },
         {
           "action": "wait",
@@ -246,6 +262,14 @@
         {
           "action": "click",
           "target": {
+            "by": "testid",
+            "value": "tenant-audit-filters-toggle"
+          },
+          "note": "abre o painel Filtros (recolhido sem filtro aplicado — padrão de listagem)"
+        },
+        {
+          "action": "click",
+          "target": {
             "by": "role",
             "value": "combobox",
             "name": "Tipo de ação"
@@ -305,9 +329,17 @@
           "action": "click",
           "target": {
             "by": "css",
-            "value": "[data-testid=\"tenant-audit-row\"]:has-text(\"Correção\"):has-text(\"Data do atendimento\") [data-testid=\"tenant-audit-view-detail\"]"
+            "value": "[data-testid=\"tenant-audit-row\"]:has-text(\"Correção\"):has-text(\"Data do atendimento\") [data-testid=\"tenant-audit-actions-trigger\"]"
           },
-          "note": "abre o detalhe da última correção do atendimento (data, tipo e descrição)"
+          "note": "abre o menu ⋮ da linha (padrão de listagem)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "tenant-audit-view-detail"
+          },
+          "note": "Ver detalhe"
         },
         {
           "action": "wait",

@@ -44,8 +44,11 @@ test.describe('E2E-053 Relatório de Atividades do mês: linhas calculadas e dig
     await page.waitForTimeout(2500);
     // fecha o modal de novidades da plataforma, se estiver aberto
     await page.keyboard.press('Escape');
-    // mês da massa (o padrão é o mês anterior ao corrente)
-    await page.getByTestId('activity-report-month').fill('2026-10');
+    // abre o MonthPicker
+    await page.getByTestId('activity-report-month').click();
+    await expect(page.getByTestId('month-picker-month-10')).toBeVisible({ timeout: 5000 });
+    // mês da massa (o padrão é o mês anterior ao corrente) — MonthPicker abre no ano do mês selecionado (2026)
+    await page.getByTestId('month-picker-month-10').click();
     // relatório carregado
     await expect(page.getByTestId('activity-report-header')).toBeVisible();
     await page.locator('[data-testid="activity-report-line"]:has-text("B.15") [data-testid="activity-report-line-input"]').fill('6');
@@ -84,8 +87,11 @@ test.describe('E2E-053 Relatório de Atividades do mês: linhas calculadas e dig
     await page.waitForTimeout(2500);
     // fecha o modal de novidades da plataforma, se estiver aberto
     await page.keyboard.press('Escape');
-    // mês da massa (o padrão é o mês anterior ao corrente)
-    await page.getByTestId('activity-report-month').fill('2026-10');
+    // abre o MonthPicker
+    await page.getByTestId('activity-report-month').click();
+    await expect(page.getByTestId('month-picker-month-10')).toBeVisible({ timeout: 5000 });
+    // mês da massa (o padrão é o mês anterior ao corrente) — MonthPicker abre no ano do mês selecionado (2026)
+    await page.getByTestId('month-picker-month-10').click();
     // relatório carregado
     await expect(page.getByTestId('activity-report-header')).toBeVisible();
     await page.locator('[data-testid="activity-report-line"]:has-text("B.15") [data-testid="activity-report-line-input"]').fill('-1');
@@ -116,8 +122,11 @@ test.describe('E2E-053 Relatório de Atividades do mês: linhas calculadas e dig
     await page.waitForTimeout(2500);
     // fecha o modal de novidades da plataforma, se estiver aberto
     await page.keyboard.press('Escape');
-    // mês da massa (o padrão é o mês anterior ao corrente)
-    await page.getByTestId('activity-report-month').fill('2026-10');
+    // abre o MonthPicker
+    await page.getByTestId('activity-report-month').click();
+    await expect(page.getByTestId('month-picker-month-10')).toBeVisible({ timeout: 5000 });
+    // mês da massa (o padrão é o mês anterior ao corrente) — MonthPicker abre no ano do mês selecionado (2026)
+    await page.getByTestId('month-picker-month-10').click();
     // relatório carregado
     await expect(page.getByTestId('activity-report-header')).toBeVisible();
     await page.getByTestId('activity-report-print').click();
@@ -148,8 +157,11 @@ test.describe('E2E-053 Relatório de Atividades do mês: linhas calculadas e dig
     await page.waitForTimeout(2500);
     // fecha o modal de novidades da plataforma, se estiver aberto
     await page.keyboard.press('Escape');
-    // mês da massa (o padrão é o mês anterior ao corrente)
-    await page.getByTestId('activity-report-month').fill('2026-10');
+    // abre o MonthPicker
+    await page.getByTestId('activity-report-month').click();
+    await expect(page.getByTestId('month-picker-month-10')).toBeVisible({ timeout: 5000 });
+    // mês da massa (o padrão é o mês anterior ao corrente) — MonthPicker abre no ano do mês selecionado (2026)
+    await page.getByTestId('month-picker-month-10').click();
     // relatório carregado
     await expect(page.getByTestId('activity-report-header')).toBeVisible();
     await page.getByTestId('activity-report-print').click();

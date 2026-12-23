@@ -40,6 +40,8 @@ test.describe('E2E-076 Filtro Município do Operacional Global sem 403: critéri
     await page.goto('/app/descriptive-criteria');
     // carrega a tela
     await page.waitForTimeout(1500);
+    // abre o painel Filtros (nasce recolhido desde a revisão da HU #11913)
+    await page.getByTestId('list-filter-card-toggle').click();
     await page.locator('[data-testid="descriptive-criteria-filter-tenant"] [data-testid="geo-layer-tenant-combobox"]').click();
     await page.getByTestId('geo-layer-tenant-search').fill('CadÚnico');
     // busca no servidor (relationals/tenants)
@@ -72,6 +74,8 @@ test.describe('E2E-076 Filtro Município do Operacional Global sem 403: critéri
     await page.goto('/app/descriptive-criteria');
     // carrega a tela
     await page.waitForTimeout(1500);
+    // abre o painel Filtros (nasce recolhido desde a revisão da HU #11913)
+    await page.getByTestId('list-filter-card-toggle').click();
     await page.locator('[data-testid="descriptive-criteria-filter-tenant"] [data-testid="geo-layer-tenant-combobox"]').click();
     await page.getByTestId('geo-layer-tenant-search').fill('CadÚnico');
     // busca no servidor (relationals/tenants)
@@ -82,6 +86,8 @@ test.describe('E2E-076 Filtro Município do Operacional Global sem 403: critéri
     await page.goto('/app/benefit-requests');
     // carrega a tela
     await page.waitForTimeout(1500);
+    // abre o painel Filtros (nasce recolhido desde a revisão da HU #11913)
+    await page.getByTestId('list-filter-card-toggle').click();
     await page.locator('[data-testid="benefit-requests-filter-tenant"] [data-testid="geo-layer-tenant-combobox"]').click();
     await page.getByTestId('geo-layer-tenant-search').fill('CadÚnico');
     // busca no servidor (relationals/tenants)
@@ -92,6 +98,8 @@ test.describe('E2E-076 Filtro Município do Operacional Global sem 403: critéri
     await page.goto('/app/municipal-benefits');
     // carrega a tela
     await page.waitForTimeout(1500);
+    // abre o painel Filtros (nasce recolhido desde a revisão da HU #11913)
+    await page.getByTestId('list-filter-card-toggle').click();
     await page.locator('[data-testid="municipal-benefits-filter-tenant"] [data-testid="geo-layer-tenant-combobox"]').click();
     await page.getByTestId('geo-layer-tenant-search').fill('CadÚnico');
     // busca no servidor (relationals/tenants)

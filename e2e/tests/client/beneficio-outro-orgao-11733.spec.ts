@@ -403,7 +403,9 @@ test.describe("HU #11733 — benefício acessado em outro órgão (Master)", () 
     await expect(page.getByTestId("tenant-audit-table")).toBeVisible({ timeout: 20_000 });
     const row = page.getByTestId("tenant-audit-row").filter({ hasText: "Correção" }).first();
     await expect(row).toBeVisible();
-    await row.getByTestId("tenant-audit-view-detail").click();
+    // menu ⋮ da linha (padrão de listagem): abre o menu antes de "Ver detalhe"
+    await row.getByTestId("tenant-audit-actions-trigger").click();
+    await row.page().getByTestId("tenant-audit-view-detail").click();
     await expect(page.getByTestId("tenant-audit-detail")).toContainText(
       new RegExp(`${br(corrected)}|${iso(corrected)}`),
     );

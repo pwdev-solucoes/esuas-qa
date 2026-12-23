@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../fixtures/auth';
 import { dismissPlatformUpdates } from '../../helpers/platform-updates';
+import { openListFilters } from '../../helpers/list-filter-card';
 
 /**
  * HU #11730 — critérios sem verificação automática (Painel Global › Benefícios). Spec MANUAL no project `chromium`,
@@ -102,6 +103,7 @@ test.describe('HU #11730 — critérios sem verificação automática (Painel Gl
 
   test('CA09 — filtro pelo município A: nenhum item do município B nem nacional', async ({ page }) => {
     await openList(page);
+    await openListFilters(page);
     await page.getByTestId('descriptive-criteria-filter-tenant').getByTestId('geo-layer-tenant-combobox').click();
     await page.getByTestId('geo-layer-tenant-search').fill('CadÚnico');
     await page.getByTestId(`geo-layer-tenant-option-${TENANT_A}`).click();
@@ -212,6 +214,7 @@ test.describe('HU #11730 — critérios sem verificação automática (Painel Gl
 
     test('CA09 — o Operacional Global filtra pelo município A sem 403', async () => {
       await openList(page);
+      await openListFilters(page);
       await page.getByTestId('descriptive-criteria-filter-tenant').getByTestId('geo-layer-tenant-combobox').click();
       await page.getByTestId('geo-layer-tenant-search').fill('CadÚnico');
       await page.waitForTimeout(700);
@@ -233,6 +236,7 @@ test.describe('HU #11730 — critérios sem verificação automática (Painel Gl
       for (const screen of screens) {
         await page.goto(screen.path);
         await dismissPlatformUpdates(page);
+        await openListFilters(page);
         const combo = page.getByTestId(screen.filter).getByTestId('geo-layer-tenant-combobox');
         await expect(combo).toBeVisible({ timeout: 15_000 });
         await combo.click();

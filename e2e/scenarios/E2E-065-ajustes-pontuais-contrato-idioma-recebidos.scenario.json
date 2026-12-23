@@ -115,6 +115,14 @@
           "action": "wait",
           "timeout_ms": 1500,
           "note": "aguarda a relação carregar"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "pending-referral-actions-${data.first_referral}"
+          },
+          "note": "abre o menu ⋮ da linha (padrão de listagem): \"Registrar retorno\" fica nele"
         }
       ],
       "assertions": [

@@ -491,7 +491,9 @@ test.describe("HU #11731 — solicitação, desfecho e concessão de benefício 
     await page.getByTestId("tenant-audit-apply").click();
     await expect(page.getByTestId("tenant-audit-row").first()).toContainText("Correção", { timeout: 15_000 });
     await page.waitForTimeout(1500);
-    await page.getByTestId("tenant-audit-row").first().getByTestId("tenant-audit-view-detail").click();
+    // menu ⋮ da linha (padrão de listagem): abre o menu antes de "Ver detalhe"
+    await page.getByTestId("tenant-audit-row").first().getByTestId("tenant-audit-actions-trigger").click();
+    await page.getByTestId("tenant-audit-row").first().page().getByTestId("tenant-audit-view-detail").click();
     const detail = page.getByTestId("tenant-audit-detail");
     await expect(detail).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId("tenant-audit-detail-event")).toContainText("Correção");

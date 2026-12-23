@@ -100,13 +100,28 @@
           "note": "fecha o modal de novidades da plataforma, se estiver aberto"
         },
         {
-          "action": "fill",
+          "action": "click",
           "target": {
             "by": "testid",
             "value": "activity-report-month"
           },
-          "value": "2026-10",
-          "note": "mês da massa (o padrão é o mês anterior ao corrente)"
+          "note": "abre o MonthPicker"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "month-picker-month-10"
+          },
+          "timeout_ms": 5000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "month-picker-month-10"
+          },
+          "note": "mês da massa (o padrão é o mês anterior ao corrente) — MonthPicker abre no ano do mês selecionado (2026)"
         },
         {
           "action": "wait",
@@ -252,13 +267,28 @@
           "note": "fecha o modal de novidades da plataforma, se estiver aberto"
         },
         {
-          "action": "fill",
+          "action": "click",
           "target": {
             "by": "testid",
             "value": "activity-report-month"
           },
-          "value": "2026-10",
-          "note": "mês da massa (o padrão é o mês anterior ao corrente)"
+          "note": "abre o MonthPicker"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "month-picker-month-10"
+          },
+          "timeout_ms": 5000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "month-picker-month-10"
+          },
+          "note": "mês da massa (o padrão é o mês anterior ao corrente) — MonthPicker abre no ano do mês selecionado (2026)"
         },
         {
           "action": "wait",
@@ -369,13 +399,28 @@
           "note": "fecha o modal de novidades da plataforma, se estiver aberto"
         },
         {
-          "action": "fill",
+          "action": "click",
           "target": {
             "by": "testid",
             "value": "activity-report-month"
           },
-          "value": "2026-10",
-          "note": "mês da massa (o padrão é o mês anterior ao corrente)"
+          "note": "abre o MonthPicker"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "month-picker-month-10"
+          },
+          "timeout_ms": 5000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "month-picker-month-10"
+          },
+          "note": "mês da massa (o padrão é o mês anterior ao corrente) — MonthPicker abre no ano do mês selecionado (2026)"
         },
         {
           "action": "wait",
@@ -484,13 +529,28 @@
           "note": "fecha o modal de novidades da plataforma, se estiver aberto"
         },
         {
-          "action": "fill",
+          "action": "click",
           "target": {
             "by": "testid",
             "value": "activity-report-month"
           },
-          "value": "2026-10",
-          "note": "mês da massa (o padrão é o mês anterior ao corrente)"
+          "note": "abre o MonthPicker"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "month-picker-month-10"
+          },
+          "timeout_ms": 5000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "month-picker-month-10"
+          },
+          "note": "mês da massa (o padrão é o mês anterior ao corrente) — MonthPicker abre no ano do mês selecionado (2026)"
         },
         {
           "action": "wait",

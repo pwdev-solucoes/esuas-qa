@@ -102,9 +102,17 @@
           "action": "wait",
           "target": {
             "by": "testid",
-            "value": "home-visit-register-visit-00000000-0000-4000-8000-000011871101"
+            "value": "home-visit-actions-00000000-0000-4000-8000-000011871101"
           },
           "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-actions-00000000-0000-4000-8000-000011871101"
+          },
+          "note": "abre o menu ⋮ da linha (padrão de listagem)"
         },
         {
           "action": "click",
@@ -291,9 +299,17 @@
           "action": "wait",
           "target": {
             "by": "testid",
-            "value": "home-visit-register-visit-00000000-0000-4000-8000-000011871102"
+            "value": "home-visit-actions-00000000-0000-4000-8000-000011871102"
           },
           "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-actions-00000000-0000-4000-8000-000011871102"
+          },
+          "note": "abre o menu ⋮ da linha (padrão de listagem)"
         },
         {
           "action": "click",

@@ -80,7 +80,9 @@ function pendingRow(page: Page, name: string) {
 
 /** Abre o drawer de abertura a partir da linha da família. */
 async function openDrawerFor(page: Page, name: string): Promise<void> {
-  await pendingRow(page, name).getByTestId('families-without-unit-open').first().click();
+  // "Abrir" fica no menu ⋮ da linha (padrão de listagem).
+  await pendingRow(page, name).getByTestId('families-without-unit-actions').first().click();
+  await page.getByTestId('families-without-unit-open').click();
   await expect(page.getByTestId('open-record-drawer')).toBeVisible();
 }
 
@@ -112,10 +114,10 @@ test.describe('HU #10618 — abertura do prontuário e unidade de referência (c
     await expect(page.getByRole('heading', { name: /famílias sem unidade/i })).toBeVisible();
     await expect(page.getByTestId('families-without-unit-summary')).toBeVisible();
     await expect(pendingRow(page, PENDING_FAMILY_NAME!)).toHaveCount(1);
-    // Caminho DIRETO para a atribuição, na própria linha.
-    await expect(
-      pendingRow(page, PENDING_FAMILY_NAME!).getByTestId('families-without-unit-open'),
-    ).toBeVisible();
+    // Caminho DIRETO para a atribuição, no menu ⋮ da própria linha.
+    await pendingRow(page, PENDING_FAMILY_NAME!).getByTestId('families-without-unit-actions').click();
+    await expect(page.getByTestId('families-without-unit-open')).toBeVisible();
+    await page.keyboard.press('Escape');
 
     await page.screenshot({ path: 'test-results/10618-ca02-relacao.png', fullPage: true });
   });

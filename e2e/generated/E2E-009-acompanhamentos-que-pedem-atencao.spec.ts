@@ -140,8 +140,10 @@ test.describe('E2E-009 Acompanhamentos que pedem atenção: relação do Operaci
     await page.keyboard.press('Escape');
     // aguarda a relação carregar
     await page.waitForTimeout(1500);
-    // linha da unidade CREAS (CA09)
-    await expect(page.locator(`[data-testid^="follow-up-attention-row-"]:has-text("${data.unit_creas}")`)).toBeVisible();
+    // a Unidade fica no painel Filtros recolhido (padrão de listagem)
+    await page.getByTestId('list-filter-toggle').click();
+    // linha da unidade CREAS (CA09) — a massa acumulada tem várias linhas do CREAS
+    await expect(page.locator(`[data-testid^="follow-up-attention-row-"]:has-text("${data.unit_creas}") >> nth=0`)).toBeVisible();
     // filtro de unidade oferecido a quem vê mais de uma
     await expect(page.getByTestId('follow-ups-attention-unit')).toBeVisible();
   });

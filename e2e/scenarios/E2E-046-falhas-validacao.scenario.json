@@ -115,7 +115,17 @@
           "action": "click",
           "target": {
             "by": "css",
-            "value": "tr:has([data-testid=\"rf-badge\"]) button[aria-label=\"Visualizar Família\"]"
+            "value": "tr:has([data-testid=\"rf-badge\"]) [data-testid=\"person-search-actions\"]"
+          },
+          "note": "abre o menu ⋮ da linha (padrão de listagem)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "role",
+            "value": "menuitem",
+            "name": "Visualizar Família",
+            "exact": true
           },
           "note": "abre pela linha do responsável familiar"
         },
@@ -332,7 +342,17 @@
           "action": "click",
           "target": {
             "by": "css",
-            "value": "tr:has([data-testid=\"rf-badge\"]) button[aria-label=\"Visualizar Família\"]"
+            "value": "tr:has([data-testid=\"rf-badge\"]) [data-testid=\"person-search-actions\"]"
+          },
+          "note": "abre o menu ⋮ da linha (padrão de listagem)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "role",
+            "value": "menuitem",
+            "name": "Visualizar Família",
+            "exact": true
           },
           "note": "abre pela linha do responsável familiar"
         },

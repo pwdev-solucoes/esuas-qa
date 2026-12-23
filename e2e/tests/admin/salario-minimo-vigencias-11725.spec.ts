@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../fixtures/auth';
 import { dismissPlatformUpdates } from '../../helpers/platform-updates';
+import { openListFilters } from '../../helpers/list-filter-card';
 
 /**
  * HU #11725 — salário mínimo com vigências no Painel Global (Benefícios › Salário mínimo).
@@ -66,6 +67,7 @@ async function rowAction(page: Page, startsOn: string, action: string): Promise<
 async function platformEvents(page: Page): Promise<void> {
   await page.goto('/app/platform-audits');
   await dismissPlatformUpdates(page);
+  await openListFilters(page);
   await page.getByTestId('platform-audits-log-name').fill('minimum_wage');
   await expect(page.getByTestId('audit-entry').first()).toBeVisible({ timeout: 15_000 });
 }

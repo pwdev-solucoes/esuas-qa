@@ -97,9 +97,11 @@ test.describe("US-AJ-11 #11408 — correções da validação", () => {
     await dismissPlatformUpdates(page);
     await page.locator("input#person-search-family-code").fill("E2E11234");
     await page.locator('main form button[type="submit"]').click();
+    // "Visualizar Família" fica no menu ⋮ da linha (padrão de listagem).
     await page
-      .locator('tr:has([data-testid="rf-badge"]) button[aria-label="Visualizar Família"]')
+      .locator('tr:has([data-testid="rf-badge"]) [data-testid="person-search-actions"]')
       .first().click();
+    await page.getByRole("menuitem", { name: "Visualizar Família" }).click();
     await expect(
       page.getByRole("tab", { name: "Composição Familiar", exact: true }),
     ).toBeVisible({ timeout: 15_000 });
