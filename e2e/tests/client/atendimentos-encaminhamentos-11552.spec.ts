@@ -30,9 +30,17 @@ const SHOTS = path.resolve(
   "../../../../e2e/reports/11552-atendimentos-encaminhamentos-acceptance/screenshots",
 );
 
+// CPFs fictícios dos seeders (E2EConfidentialitySeeder) — o mesmo default que o seeder usa
+// quando o env não define o usuário. Sem eles o login abre com CPF vazio.
+const DEFAULT_CPF: Record<string, string> = {
+  ADMIN_STAFF: "99000150108",
+  CREAS_OPERADOR: "99000140064",
+  RURAL: "99000150027",
+};
+
 const who = (prefix: string) => ({
-  cpf: process.env[`E2E_CLIENT_${prefix}_CPF`] ?? "",
-  password: process.env[`E2E_CLIENT_${prefix}_PASSWORD`] ?? "",
+  cpf: process.env[`E2E_CLIENT_${prefix}_CPF`] ?? DEFAULT_CPF[prefix] ?? "",
+  password: process.env[`E2E_CLIENT_${prefix}_PASSWORD`] ?? "senha123",
 });
 
 async function login(page: Page, prefix: string) {
@@ -161,6 +169,9 @@ test.describe("HU #11552 — responsável técnico, data futura e retorno direto
     await page.setViewportSize({ width: 1700, height: 900 }); // a coluna Ações cabe sem rolagem lateral
     await login(page, "CREAS_OPERADOR");
     await open(page, `/app/cadastros/familias/${FAMILY}?tab=encaminhamentos`);
+    // Desde a revisão das abas do prontuário (client 1fb99e9) as ações da linha moram no ⋮:
+    // "Registrar retorno" sai do menu da LINHA, sem expandir o detalhe.
+    await page.getByTestId(`referral-actions-${REFERRAL_CREAS}`).click();
     const rowReturn = page.getByTestId(`referral-row-return-${REFERRAL_CREAS}`);
     await expect(rowReturn).toBeVisible();
     await expect(
