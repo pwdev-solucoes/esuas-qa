@@ -4,8 +4,9 @@ import { dismissPlatformUpdates } from "../../helpers/platform-updates";
 /**
  * HU #11913 (CA02 / BR-007) — geometria do menu de abas fixo do prontuário. Complementa o E2E-099 (declarativo, que
  * confere o menu e a aba ativa em cada aba): o DSL não mede posição, então aqui ficam (a) menu colado no topo e nas
- * laterais ao rolar, (b) primeiro título da nova aba abaixo do menu ao trocar de aba com a página rolada e (c) o título
- * e os botões de "Benefícios a que a família pode ter acesso" abaixo do menu. Sessão herdada do `chromium-tenant`;
+ * laterais ao rolar, (b) primeiro título da nova aba abaixo do menu ao trocar de aba com a página rolada — medido onde
+ * a troca deixou a rolagem, sem reposicionar, inclusive com a página bem rolada para uma aba curta — e (c) o título e
+ * os botões de "Benefícios a que a família pode ter acesso" abaixo do menu. Sessão herdada do `chromium-tenant`;
  * família fictícia da massa E2E; nenhuma variante grava dados nem exibe dado pessoal.
  */
 
@@ -121,6 +122,57 @@ async function alignHeading(page: Page, text?: string) {
   }, text);
 }
 
+/**
+ * Mede, SEM rolar, o primeiro título visível depois do menu: é o que o usuário vê logo após trocar de aba. Espera por
+ * condição (menu, rolagem e altura do contêiner parados por 3 quadros seguidos; máx. ~2s).
+ */
+async function measureHeading(page: Page) {
+  return page.evaluate(async () => {
+    const nav = document.querySelector<HTMLElement>('[data-testid="family-record-nav"]')!;
+    let root: HTMLElement | null = nav.parentElement;
+    while (root && root !== document.body) {
+      const oy = getComputedStyle(root).overflowY;
+      if (oy === "auto" || oy === "scroll") break;
+      root = root.parentElement;
+    }
+    const r = root as HTMLElement;
+    await new Promise<void>((done) => {
+      let last = "";
+      let still = 0;
+      let frames = 0;
+      const tick = () => {
+        const now = `${nav.getBoundingClientRect().top}|${r.scrollTop}|${r.scrollHeight}|${nav.dataset.stuck}`;
+        still = now === last ? still + 1 : 0;
+        last = now;
+        if (still >= 3 || ++frames > 120) done();
+        else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    const h = Array.from(document.querySelectorAll<HTMLElement>("h2, h3, h4")).find(
+      (el) =>
+        !nav.contains(el) &&
+        (nav.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 &&
+        el.getClientRects().length > 0,
+    );
+    if (!h) return null;
+    return {
+      top: h.getBoundingClientRect().top,
+      text: (h.textContent ?? "").trim().slice(0, 60),
+      navBottom: nav.getBoundingClientRect().bottom,
+      stuck: nav.dataset.stuck === "true",
+    };
+  });
+}
+
+async function waitPanel(page: Page, label: string, tab: string) {
+  await expect(page.locator(`[data-testid="family-tab-${tab}"][aria-selected="true"]`)).toHaveCount(1);
+  // Espera por condição (não por tempo): o painel da aba renderizado e sem carga pendente.
+  const panel = page.locator(`#family-tabpanel-${tab}`);
+  await expect(panel, `${label}: painel da aba`).toBeVisible({ timeout: 15000 });
+  await expect(panel.locator('[aria-busy="true"]'), `${label}: carga concluída`).toHaveCount(0, { timeout: 15000 });
+}
+
 async function open(page: Page, tab: string) {
   await page.goto(`/app/cadastros/familias/${FAMILY}?tab=${tab}`);
   await dismissPlatformUpdates(page);
@@ -135,6 +187,7 @@ for (const size of SIZES) {
 
     test("(a) menu colado no topo e nas laterais em todas as abas", async ({ page }) => {
       const checked: string[] = [];
+      const skipped: string[] = [];
       for (const tab of ALL) {
         await open(page, tab);
         const g0 = await scrollAndMeasure(page, 0);
@@ -142,6 +195,7 @@ for (const size of SIZES) {
         if (g0.max < natural + 2) {
           // Aba curta demais para o menu chegar a fixar: registrada, não some em silêncio.
           test.info().annotations.push({ type: "aba-pulada", description: `${tab}: curta demais para fixar o menu` });
+          skipped.push(tab);
           continue;
         }
         const g = await scrollAndMeasure(page, natural + 300);
@@ -151,8 +205,11 @@ for (const size of SIZES) {
         expect(Math.abs(g.navRight - g.rootRight), `${tab}: lateral direita`).toBeLessThanOrEqual(1);
         checked.push(tab);
       }
-      // A geometria tem de ter sido conferida em boa parte das abas (não só pulada).
-      expect(checked.length, `abas conferidas: ${checked.join(", ")}`).toBeGreaterThanOrEqual(Math.ceil(ALL.length / 2));
+      // Toda aba alta o bastante para o menu fixar foi conferida (e fixou); as curtas ficam anotadas. Nenhuma some.
+      expect(checked.length + skipped.length, `conferidas: ${checked.join(", ")} · curtas: ${skipped.join(", ")}`).toBe(
+        ALL.length,
+      );
+      expect(checked.length, "ao menos uma aba fixa o menu").toBeGreaterThan(0);
     });
 
     test("(b) trocar de aba com a página rolada deixa o título abaixo do menu", async ({ page }) => {
@@ -162,23 +219,39 @@ for (const size of SIZES) {
         for (const next of sections.slice(1)) {
           await scrollAndMeasure(page, 600);
           await page.getByTestId(`family-tab-${next}`).click();
-          await expect(page.locator(`[data-testid="family-tab-${next}"][aria-selected="true"]`)).toHaveCount(1);
-          // Espera por condição (não por tempo): o painel da aba renderizado e sem carga pendente.
-          const panel = page.locator(`#family-tabpanel-${next}`);
-          await expect(panel, `${group}/${next}: painel da aba`).toBeVisible({ timeout: 15000 });
-          await expect(panel.locator('[aria-busy="true"]'), `${group}/${next}: carga concluída`).toHaveCount(0, {
-            timeout: 15000,
-          });
-          const m = await alignHeading(page);
+          await waitPanel(page, `${group}/${next}`, next);
+          // Medido onde a troca deixou a rolagem — o título não pode estar atrás do menu.
+          const m = await measureHeading(page);
           if (!m) {
             test.info().annotations.push({ type: "aba-pulada", description: `${group}/${next}: aba sem título de seção` });
             continue;
           }
-          expect(m.top, `${group}/${next}: título abaixo do menu`).toBeGreaterThanOrEqual(m.navBottom - 1);
+          expect(m.top, `${group}/${next}: título “${m.text}” abaixo do menu`).toBeGreaterThanOrEqual(m.navBottom - 1);
           checked.push(`${group}/${next}`);
         }
       }
       expect(checked.length, `trocas conferidas: ${checked.join(", ")}`).toBeGreaterThan(0);
+    });
+
+    test("(b2) página bem rolada em Benefícios → aba mais curta: título abaixo do menu", async ({ page }) => {
+      // Defeito achado no dossiê: em 1366 a troca para Atendimentos mantinha a rolagem no máximo da aba nova e o
+      // título ficava em ~79px, atrás do menu (que termina em ~199px).
+      const cases = [
+        { label: "nível 2 → Atendimentos", click: "family-tab-atendimentos", tab: "atendimentos" },
+        { label: "nível 2 → Encaminhamentos", click: "family-tab-encaminhamentos", tab: "encaminhamentos" },
+        { label: "nível 1 → Família", click: "family-tab-group-familia", tab: "resumo" },
+        { label: "nível 1 → Diagnóstico", click: "family-tab-group-diagnostico", tab: "habitacao" },
+      ];
+      for (const c of cases) {
+        await open(page, "beneficios");
+        const g = await scrollAndMeasure(page, Number.MAX_SAFE_INTEGER);
+        expect(g.stuck, `${c.label}: menu preso antes da troca`).toBe(true);
+        await page.getByTestId(c.click).click();
+        await waitPanel(page, c.label, c.tab);
+        const m = await measureHeading(page);
+        expect(m, `${c.label}: título da aba`).not.toBeNull();
+        expect(m!.top, `${c.label}: título “${m!.text}” abaixo do menu`).toBeGreaterThanOrEqual(m!.navBottom - 1);
+      }
     });
 
     test("(c) Benefícios: título e botões da seção abaixo do menu", async ({ page }) => {
@@ -189,19 +262,18 @@ for (const size of SIZES) {
       expect(m, "título encontrado").not.toBeNull();
       expect(m!.top, "título da seção").toBeGreaterThanOrEqual(m!.navBottom - 1);
       const navBottom = m!.navBottom;
-      const hb = await heading.boundingBox();
-      expect(hb, "caixa do título").not.toBeNull();
+      // Botões DA SEÇÃO (BR-007 c): nenhum visível pode estar sob o menu. Seção sem botões não é falha — fica anotada.
       const buttons = heading.locator("xpath=ancestor::section[1]").getByRole("button");
       const count = await buttons.count();
-      let nearHeading = 0;
+      if (count === 0) {
+        test.info().annotations.push({ type: "sem-botoes", description: "Benefícios: a seção não tem botões" });
+      }
       for (let i = 0; i < count; i++) {
+        if (!(await buttons.nth(i).isVisible())) continue;
         const b = await buttons.nth(i).boundingBox();
         expect(b, `caixa do botão ${i} da seção`).not.toBeNull();
-        if (Math.abs(b!.y - hb!.y) >= 120) continue; // botão do corpo da seção, longe do cabeçalho
-        expect(b!.y, `botão ${i} da seção`).toBeGreaterThanOrEqual(navBottom - 1);
-        nearHeading++;
+        expect(b!.y, `botão ${i} da seção abaixo do menu`).toBeGreaterThanOrEqual(navBottom - 1);
       }
-      expect(nearHeading, "botões do cabeçalho da seção conferidos").toBeGreaterThan(0);
     });
   });
 }
