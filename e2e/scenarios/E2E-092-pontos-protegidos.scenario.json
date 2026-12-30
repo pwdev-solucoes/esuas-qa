@@ -1,0 +1,386 @@
+{
+  "schema_version": 1,
+  "id": "E2E-092",
+  "title": "Pontos protegidos da busca avançada: legenda fixa e aviso das famílias que não aparecem como ponto",
+  "description": "HU #11872 (US-GEO-01, plano visitas-06-pontos-protegidos): no Painel de Georreferenciamento os pontos da busca avançada são o centro de uma grade de cerca de 275 m e células com menos de 3 famílias não viram ponto (D02). A faixa de resumo mostra a legenda fixa da proteção e, quando a busca aplicada tem famílias em áreas com poucas famílias, o aviso \"N famílias em áreas com poucas famílias não aparecem como ponto.\" (D08). Os totais não mudam (CA02). Nenhum dado pessoal real.",
+  "feature_slug": "visitas-06-pontos-protegidos",
+  "ac_refs": [
+    "AC-008",
+    "AC-009",
+    "AC-010"
+  ],
+  "priority": "P2",
+  "tags": [
+    "client",
+    "georreferenciamento",
+    "lgpd",
+    "pontos-protegidos"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "users": [
+      {
+        "role": "tecnico_com_acesso",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_HOME_VISITS_CPF",
+          "password": "E2E_CLIENT_HOME_VISITS_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "API com a grade e o mínimo default (GEO_PANEL_POINT_GRID_DEGREES=0.0025, GEO_PANEL_POINT_MIN_FAMILIES=3)",
+      "Massa do plano 07 (visitas-07-evidencias): famílias fictícias em extrema pobreza no município do tenant, com pelo menos uma célula da grade com 3 ou mais famílias e pelo menos uma família isolada numa célula (happy_path)",
+      "Massa do plano 07: famílias fictícias com trabalho infantil (child_labor) todas em células com menos de 3 famílias, para a busca sem pontos visíveis (empty_state)",
+      "Município do tenant com geometria homologada (painel pronto)",
+      "tecnico_com_acesso: Maria (E2EHomeVisitsSeeder, E2E_CLIENT_HOME_VISITS_*), Operador com family_viewer e geo_panel_viewer, assistente social lotada no \"E2E CRAS Visitas 11868\" (…11868090, localizado, 1ª opção) e no \"E2E CREAS Visitas 11868\" (…11868091, sem localização); credenciais só por variável de ambiente"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Busca com pontos protegidos mostra a legenda fixa e o aviso das famílias sem ponto (D08, CA01/CA02)",
+      "as_user": "tecnico_com_acesso",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_HOME_VISITS_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_HOME_VISITS_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/georreferenciamento",
+          "note": "Painel de Georreferenciamento"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "geo-search-open"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-search-open"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-search-vuln-extreme_poverty"
+          },
+          "note": "critério: extrema pobreza"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-search-run"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "geo-search-results"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-search-apply"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "geo-active-filters"
+          },
+          "timeout_ms": 10000
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "geo-summary-points-hidden"
+          },
+          "timeout_ms": 15000,
+          "note": "o aviso das famílias sem ponto aparece sem abrir o resumo (vem da busca aplicada)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-summary-toggle"
+          },
+          "note": "depois de ver o aviso sem abrir, expande o resumo para conferir o total"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "geo-summary-total"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "geo-summary-points-legend"
+          },
+          "value": "Os pontos mostram concentrações de famílias, sem a localização exata das casas."
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "geo-summary-points-hidden"
+          },
+          "note": "há família isolada na massa"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "geo-summary-points-hidden"
+          },
+          "value": "não aparece"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "geo-summary-total"
+          },
+          "note": "o total continua contando todas as famílias (CA02)"
+        }
+      ]
+    },
+    {
+      "name": "empty_state",
+      "title": "Busca sem nenhum ponto visível mantém o total, a legenda e o aviso (D06/D08)",
+      "as_user": "tecnico_com_acesso",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_HOME_VISITS_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_HOME_VISITS_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/georreferenciamento",
+          "note": "Painel de Georreferenciamento"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "geo-search-open"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-search-open"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-search-vuln-child_labor"
+          },
+          "note": "critério: trabalho infantil (só famílias isoladas na massa)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-search-run"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "geo-search-results"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-search-apply"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "geo-active-filters"
+          },
+          "timeout_ms": 10000
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "geo-summary-points-hidden"
+          },
+          "timeout_ms": 15000,
+          "note": "o aviso das famílias sem ponto aparece sem abrir o resumo (vem da busca aplicada)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-summary-toggle"
+          },
+          "note": "depois de ver o aviso sem abrir, expande o resumo para conferir o total"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "geo-summary-total"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "geo-summary-points-legend"
+          },
+          "value": "Os pontos mostram concentrações de famílias, sem a localização exata das casas."
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "geo-summary-points-hidden"
+          },
+          "note": "todas as famílias da busca estão em células abaixo do mínimo"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "geo-summary-total"
+          },
+          "note": "o total da busca é mostrado mesmo sem ponto no mapa"
+        }
+      ]
+    }
+  ],
+  "not_applicable": {
+    "validation_error": "A configuração inválida da grade e do mínimo é recusada na construção do serviço, no servidor; coberta pelo Pest GeoPanelQueryServiceTest (AC-007).",
+    "forbidden": "A proteção não muda permissões; o acesso ao painel já é coberto pelos cenários do painel e pelo Pest GeoPanelTest."
+  }
+}

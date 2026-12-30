@@ -1,0 +1,798 @@
+{
+  "schema_version": 1,
+  "id": "E2E-095",
+  "title": "Padrão de listagem do client (03): famílias, pesquisa de pessoas e fila de visitas",
+  "description": "Plano padrao-listagens-client-03-familias-cadastros (só visual). Confere o PageHeader e o ListFilterBar nas sete telas, o vazio da pesquisa de pessoas, o painel Filtros recolhido com chip na fila de visitas e a visão em cards. Massa do E2ESeeder; dados fictícios, nenhum dado pessoal; nenhuma variante grava dados.",
+  "feature_slug": "padrao-listagens-client-03-familias-cadastros",
+  "ac_refs": [
+    "AC-001",
+    "AC-002",
+    "AC-003",
+    "AC-004",
+    "AC-007"
+  ],
+  "priority": "P2",
+  "tags": [
+    "client",
+    "padrao-listagem",
+    "familias",
+    "pesquisa-pessoas",
+    "visitas"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "users": [
+      {
+        "role": "master",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_MASTER_CPF",
+          "password": "E2E_CLIENT_MASTER_PASSWORD"
+        }
+      },
+      {
+        "role": "tecnico_com_acesso",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_HOME_VISITS_CPF",
+          "password": "E2E_CLIENT_HOME_VISITS_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "E2ESeeder aplicado (fila de visitas com itens)",
+      "Nenhuma variante grava dados",
+      "No máximo 6 logins do mesmo usuário por minuto (throttle 6,1)"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Master percorre as sete telas no padrão: PageHeader e ListFilterBar",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias-sem-unidade"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-text"
+          },
+          "timeout_ms": 15000,
+          "note": "cabeçalho PageHeader"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-view-toggle"
+          },
+          "timeout_ms": 15000,
+          "note": "seletor Lista/Cards (BR-LC)"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias-especificidade-pendente"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-text"
+          },
+          "timeout_ms": 15000,
+          "note": "cabeçalho PageHeader"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-view-toggle"
+          },
+          "timeout_ms": 15000,
+          "note": "seletor Lista/Cards (BR-LC)"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias-pendencias-cadunico"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-text"
+          },
+          "timeout_ms": 15000,
+          "note": "cabeçalho PageHeader"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-view-toggle"
+          },
+          "timeout_ms": 15000,
+          "note": "seletor Lista/Cards (BR-LC)"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/encaminhamentos-pendentes"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-text"
+          },
+          "timeout_ms": 15000,
+          "note": "cabeçalho PageHeader"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "pending-referrals-tabs"
+          },
+          "timeout_ms": 15000,
+          "note": "abas no estilo do nível 1 do prontuário"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/acompanhamentos-atencao"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-text"
+          },
+          "timeout_ms": 15000,
+          "note": "cabeçalho PageHeader"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "follow-ups-attention-filters"
+          },
+          "timeout_ms": 15000,
+          "note": "ListFilterBar com o Motivo segmentado"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/pesquisa-pessoas"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-text"
+          },
+          "timeout_ms": 15000,
+          "note": "cabeçalho PageHeader"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "person-search-filters"
+          },
+          "timeout_ms": 15000,
+          "note": "CPF, Código familiar e Nome sempre visíveis"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "list-view-toggle"
+          },
+          "note": "fila de visitas com Lista/Cards"
+        }
+      ]
+    },
+    {
+      "name": "empty_state",
+      "title": "Pesquisa de pessoas sem resultado mostra o vazio do padrão",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/pesquisa-pessoas"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-text"
+          },
+          "timeout_ms": 15000,
+          "note": "cabeçalho PageHeader"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "person-search-filters"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#person-search-name"
+          },
+          "value": "Zzz Inexistente Etoe"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "main form button[type=\"submit\"]"
+          },
+          "note": "Pesquisar"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "text",
+            "value": "Nenhuma pessoa encontrada"
+          },
+          "timeout_ms": 15000,
+          "note": "vazio com TableStatusMessage"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "person-search-filters"
+          }
+        }
+      ]
+    },
+    {
+      "name": "filtered",
+      "title": "Acompanhamentos que pedem atenção: Motivo inline com chip e Unidade no painel Filtros",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/acompanhamentos-atencao"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-text"
+          },
+          "timeout_ms": 15000,
+          "note": "cabeçalho PageHeader"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "follow-ups-attention-filters"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid^=\"follow-up-attention-row-\"] >> nth=0"
+          },
+          "timeout_ms": 15000,
+          "note": "relação carregada (as opções de Unidade vêm com ela)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-toggle"
+          },
+          "note": "abre o painel Filtros recolhido"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "follow-ups-attention-unit"
+          },
+          "timeout_ms": 5000,
+          "note": "Unidade no painel Filtros"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "follow-ups-attention-reason-without_plan"
+          },
+          "note": "Motivo segmentado inline"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-reason"
+          },
+          "timeout_ms": 5000,
+          "note": "chip do Motivo"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chips"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cards_view",
+      "title": "Acompanhamentos que pedem atenção na visão em cards",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/acompanhamentos-atencao"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-text"
+          },
+          "timeout_ms": 15000,
+          "note": "cabeçalho PageHeader"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "follow-ups-attention-filters"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "list-view-toggle-cards"
+          },
+          "note": "troca para Cards"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-card-grid"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"list-card-grid\"] [data-testid=\"list-card\"] >> nth=0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "visits_filtered_cards",
+      "title": "Fila de visitas: Unidade/Responsável/Origem no painel Filtros com chip, e cards sem a barra de seleção em lote",
+      "as_user": "tecnico_com_acesso",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_HOME_VISITS_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_HOME_VISITS_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/visitas"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "page-header-text"
+          },
+          "timeout_ms": 15000,
+          "note": "cabeçalho PageHeader"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-queue-filters"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-filters-toggle"
+          },
+          "note": "abre o painel Filtros recolhido"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-filter-unit"
+          },
+          "timeout_ms": 5000
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-filter-responsible"
+          },
+          "timeout_ms": 5000
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-filter-origin"
+          },
+          "timeout_ms": 5000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-filter-origin"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[role=\"option\"]:nth-child(2)"
+          },
+          "note": "escolhe a primeira origem concreta"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-origin"
+          },
+          "timeout_ms": 5000,
+          "note": "chip da Origem"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "list-view-toggle-cards"
+          },
+          "note": "troca para Cards"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-card-grid"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "hidden",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-selection-bar"
+          },
+          "note": "seleção em lote só na tabela (AC-007)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,516 @@
+{
+  "schema_version": 1,
+  "id": "E2E-074",
+  "title": "Benefício acessado em outro órgão no prontuário: registrar pelo catálogo, integrante obrigatório e encerramento sem motivo recusado",
+  "description": "HU #11733: o Master abre a aba Ingresso do prontuário e, no bloco Benefícios de outros órgãos, registra que a família Santos E2E 11733 recebe a Tarifa Social E2E 11733 (destinada à família, sem integrante — CA04, CA10); tenta registrar o Pé-de-Meia E2E 11733 (destinado a integrante) sem indicar o integrante e o formulário exige o integrante beneficiário (CA02); na família Lima E2E 11733, tenta registrar que não obteve o Auxílio Gás E2E 11733 sem motivo e o encerramento não é salvo (CA06). Massa do E2EExternalBenefits11733Seeder (reaplicar antes de cada rodada); dados fictícios, nenhum dado pessoal.",
+  "feature_slug": "11733-outro-orgao-06-evidencias",
+  "ac_refs": [
+    "AC-002"
+  ],
+  "priority": "P1",
+  "tags": [
+    "client",
+    "beneficios",
+    "beneficio-outro-orgao"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "users": [
+      {
+        "role": "master",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_MASTER_CPF",
+          "password": "E2E_CLIENT_MASTER_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "Massa do E2EExternalBenefits11733Seeder: unidade E2E CRAS Outro Órgão 11733 (…11733090); família Santos …11733001 sem registros de benefício de outro órgão; família Lima …11733002 com Pé-de-Meia (…102) e Auxílio Gás (…103) encaminhados",
+      "Tarifa Social E2E 11733 (família) e Pé-de-Meia E2E 11733 (integrante) com competência vigente hoje",
+      "happy_path altera a massa (registro novo na Santos); reaplicar o seeder antes da spec manual"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Registrar que a família recebe a Tarifa Social, sem integrante, escolhida no catálogo (CA04, CA10)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011733001?tab=ingresso"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefits-block\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "abas do prontuário montadas"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefits-register-action\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-form-sheet\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "opções da data de hoje carregadas"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-form-unit\"]:visible"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[role=\"option\"]:has-text(\"E2E CRAS Outro Órgão 11733\")"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "opções da unidade"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-form-benefit\"]:visible"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[role=\"option\"]:has-text(\"Tarifa Social E2E 11733\")"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-form-status-receives\"]:visible"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-form-submit\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-card\"]:visible:has-text(\"Tarifa Social E2E 11733\")"
+          },
+          "timeout_ms": 15000,
+          "note": "registro na lista"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-card\"]:visible:has-text(\"Tarifa Social E2E 11733\") [data-testid=\"external-benefit-status\"]"
+          },
+          "value": "Recebe"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-card\"]:visible:has-text(\"Tarifa Social E2E 11733\") [data-testid=\"external-benefit-recipient\"]"
+          },
+          "value": "Família"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-form-sheet\"]:visible"
+          },
+          "value": 0
+        }
+      ]
+    },
+    {
+      "name": "validation",
+      "title": "Benefício destinado a integrante: sem o integrante o registro não é salvo (CA02)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011733001?tab=ingresso"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefits-block\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "abas do prontuário montadas"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefits-register-action\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-form-sheet\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "opções da data de hoje carregadas"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-form-unit\"]:visible"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[role=\"option\"]:has-text(\"E2E CRAS Outro Órgão 11733\")"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "opções da unidade"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-form-benefit\"]:visible"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[role=\"option\"]:has-text(\"Pé-de-Meia E2E 11733\")"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-form-member-field\"]:visible"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-form-status-receives\"]:visible"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-form-submit\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-form-member-error\"]:visible"
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-form-member-error\"]:visible"
+          },
+          "value": "Informe o integrante beneficiário."
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-form-sheet\"]:visible"
+          }
+        }
+      ]
+    },
+    {
+      "name": "edge_case",
+      "title": "Encaminhada sem sucesso: sem o motivo o \"não obteve\" não é salvo (CA06)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011733002?tab=ingresso"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefits-block\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "abas do prontuário montadas"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-card\"]:visible:has-text(\"Auxílio Gás E2E 11733\") [data-testid=\"external-benefit-action-not_obtained\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-situation-dialog\"]:visible"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-situation-confirm\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-situation-reason-error\"]:visible"
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-situation-reason-error\"]:visible"
+          },
+          "value": "Informe o motivo de a família não ter obtido o benefício."
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-situation-dialog\"]:visible"
+          }
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"external-benefit-card\"]:visible:has-text(\"Auxílio Gás E2E 11733\") [data-testid=\"external-benefit-status\"]"
+          },
+          "value": "Encaminhada"
+        }
+      ]
+    }
+  ]
+}

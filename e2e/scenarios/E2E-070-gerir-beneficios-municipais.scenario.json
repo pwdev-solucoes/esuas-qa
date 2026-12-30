@@ -1,0 +1,418 @@
+{
+  "schema_version": 1,
+  "id": "E2E-070",
+  "title": "Gestão de benefícios municipais: catálogo do município, detalhe com competências e histórico, nacional sem gestão, Operador sem o add-on só consulta",
+  "description": "HU #11729: o Master vê no catálogo (aba 'Do município') o 'Auxílio-moradia E2E 11729' e abre o detalhe com a competência vigente, as ações de gestão e o histórico de alterações (CA01–CA03 ponto de partida); o nacional 'Benefício de Prestação Continuada (E2E 11729)' não tem nenhuma ação e o municipal de outro município responde 'Benefício não encontrado.' (CA12, CA13); o Operador sem o add-on vê o detalhe sem ação nem histórico (CA11). Massa do E2EMunicipalBenefits11729Seeder (reaplicar antes); nenhum dado pessoal.",
+  "feature_slug": "11729-gerir-04-evidencias",
+  "ac_refs": [
+    "AC-002"
+  ],
+  "priority": "P1",
+  "tags": [
+    "client",
+    "beneficios",
+    "catalogo-beneficios"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "users": [
+      {
+        "role": "master",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_MASTER_CPF",
+          "password": "E2E_CLIENT_MASTER_PASSWORD"
+        }
+      },
+      {
+        "role": "operador",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_OPERADOR_CPF",
+          "password": "E2E_CLIENT_OPERADOR_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "Massa do E2EMunicipalBenefits11729Seeder: municipais …11729001..005 aprovados e ativos, nacional …11729101, outro município com o …11729902",
+      "Operador padrão sem o papel benefit_manager"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Master vê o municipal no catálogo e abre o detalhe com competência, ações e histórico",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/beneficios"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-catalog-search"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "benefit-catalog-tab-municipal"
+          }
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "benefit-catalog-search"
+          },
+          "value": "Auxílio-moradia E2E 11729"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-catalog-row\"]:has([data-testid=\"benefit-catalog-name\"]:text-is(\"Auxílio-moradia E2E 11729\"))"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/beneficios/00000000-0000-4000-8000-000011729001"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-catalog-detail-title"
+          },
+          "value": "Auxílio-moradia E2E 11729"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency-new"
+          }
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "benefit-actions-trigger"
+          }
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "benefit-history"
+          }
+        }
+      ]
+    },
+    {
+      "name": "edge_case",
+      "title": "Benefício nacional aberto pelo Master sem nenhuma ação de gestão nem histórico (CA12)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/beneficios/00000000-0000-4000-8000-000011729101"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1000,
+          "note": "deixa as ações (se houvesse) renderizarem"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-actions-trigger"
+          },
+          "value": 0
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency-new"
+          },
+          "value": 0
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency-edit"
+          },
+          "value": 0
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-history"
+          },
+          "value": 0
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency-group"
+          },
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "permission",
+      "title": "Operador sem o add-on consulta o detalhe do municipal sem ação nem histórico (CA11)",
+      "as_user": "operador",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_OPERADOR_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_OPERADOR_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/beneficios/00000000-0000-4000-8000-000011729001"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1000,
+          "note": "deixa as ações (se houvesse) renderizarem"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-actions-trigger"
+          },
+          "value": 0
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency-new"
+          },
+          "value": 0
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency-edit"
+          },
+          "value": 0
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-competency-remove"
+          },
+          "value": 0
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-history"
+          },
+          "value": 0
+        }
+      ]
+    }
+  ]
+}

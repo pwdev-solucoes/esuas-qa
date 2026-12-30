@@ -1,0 +1,489 @@
+{
+  "schema_version": 1,
+  "id": "E2E-078",
+  "title": "Sugestão de benefícios no prontuário: pode ter acesso, dados insuficientes, prioritário, descritivo e atalho pré-preenchido sem gravar",
+  "description": "HU #11818: o Master abre a seção Benefícios do prontuário e vê o bloco \"Benefícios a que a família pode ter acesso\". Família Santos (…11818001): o Auxílio-moradia E2E 11818 aparece primeiro, Prioritário com \"integrante com 67 anos\" (CA06); o BPC E2E 11818 aparece como \"Pode ter acesso\" com \"integrante com 67 anos\" (CA01); o Auxílio pecúnia E2E 11818 mostra o critério que depende de avaliação técnica (CA05); \"Solicitar\" abre o formulário de solicitação com o auxílio-moradia escolhido e fechar não grava (CA07). Família Lima (…002): BPC com \"Dados insuficientes para conferir\" e \"renda da família\" em Falta conferir (CA02). Família Vazia (…006): texto de vazio (CA03). Técnico do CRAS na família Costa (…004) não vê o Auxílio sensível E2E 11818 nem sinal de item oculto (CA09). Massa do E2EBenefitSuggestion11818Seeder (plano 04); dados fictícios, nenhum dado pessoal.",
+  "feature_slug": "11818-sugestao-03-client",
+  "ac_refs": [
+    "AC-001",
+    "AC-002",
+    "AC-003",
+    "AC-004"
+  ],
+  "priority": "P1",
+  "tags": [
+    "client",
+    "beneficios",
+    "sugestao-beneficios"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "users": [
+      {
+        "role": "master",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_MASTER_CPF",
+          "password": "E2E_CLIENT_MASTER_PASSWORD"
+        }
+      },
+      {
+        "role": "tecnico_cras",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_OPERADOR_CPF",
+          "password": "E2E_CLIENT_OPERADOR_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "Massa do E2EBenefitSuggestion11818Seeder (plano 04): benefícios B1 BPC (…011), B3 Auxílio-moradia (…013, prioriza idade ≥ 60), B4 Auxílio pecúnia (…014, descritivo), B5 Auxílio sensível (…015); famílias F1 Santos (…001), F2 Lima (…002), F4 Costa (…004, referenciada no CRAS Centro, acompanhamento vigente no CREAS), F6 Vazia (…006)",
+      "Master do tenant E2E; o técnico do CRAS Centro é o usuário operador do tenant E2E, lotado no CRAS Centro e sem acompanhamento vigente da família Costa",
+      "Nenhuma variante grava: o atalho só abre o formulário e ele é fechado sem confirmar"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Família Santos: prioritário primeiro, BPC pode ter acesso, descritivo e Solicitar abre o formulário com o auxílio-moradia sem gravar (CA01, CA05, CA06, CA07)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011818001?tab=beneficios"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-suggestions-block\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "sugestão carregada (abas montadas sob v-show)"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-suggestions-block\"]:visible [data-testid=\"benefit-suggestion-item\"][data-benefit-uuid=\"00000000-0000-4000-8000-000011818013\"]"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-suggestions-block\"]:visible [data-testid=\"benefit-suggestion-item\"][data-benefit-uuid=\"00000000-0000-4000-8000-000011818013\"] [data-testid=\"benefit-suggestion-action\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-form-sheet\"]:visible"
+          },
+          "note": "formulário de solicitação aberto"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "opções da data carregadas; o benefício pré-escolhido permanece"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-suggestions-block\"]:visible [data-testid=\"benefit-suggestion-item\"]:first-child [data-testid=\"benefit-suggestion-name\"]"
+          },
+          "value": "Auxílio-moradia E2E 11818",
+          "note": "prioritário primeiro (CA06)"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-suggestions-block\"]:visible [data-testid=\"benefit-suggestion-item\"][data-benefit-uuid=\"00000000-0000-4000-8000-000011818013\"] [data-testid=\"benefit-suggestion-priority\"]"
+          },
+          "value": "integrante com 67 anos"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-suggestions-block\"]:visible [data-testid=\"benefit-suggestion-item\"][data-benefit-uuid=\"00000000-0000-4000-8000-000011818011\"] [data-testid=\"benefit-suggestion-result\"]"
+          },
+          "value": "Pode ter acesso"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-suggestions-block\"]:visible [data-testid=\"benefit-suggestion-item\"][data-benefit-uuid=\"00000000-0000-4000-8000-000011818011\"] [data-testid=\"benefit-suggestion-checked\"]"
+          },
+          "value": "integrante com 67 anos"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-suggestions-block\"]:visible [data-testid=\"benefit-suggestion-item\"][data-benefit-uuid=\"00000000-0000-4000-8000-000011818014\"] [data-testid=\"benefit-suggestion-descriptive\"]"
+          },
+          "value": "ambulante remanejado pela prefeitura"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-form-benefit\"]:visible"
+          },
+          "value": "Auxílio-moradia E2E 11818",
+          "note": "benefício pré-escolhido (CA07)"
+        }
+      ]
+    },
+    {
+      "name": "validation_error",
+      "title": "Família Lima: BPC com Dados insuficientes para conferir e renda da família em Falta conferir (CA02)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011818002?tab=beneficios"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-suggestions-block\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "sugestão carregada (abas montadas sob v-show)"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-suggestions-block\"]:visible [data-testid=\"benefit-suggestion-item\"][data-benefit-uuid=\"00000000-0000-4000-8000-000011818011\"]"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-suggestions-block\"]:visible [data-testid=\"benefit-suggestion-item\"][data-benefit-uuid=\"00000000-0000-4000-8000-000011818011\"] [data-testid=\"benefit-suggestion-result\"]"
+          },
+          "value": "Dados insuficientes para conferir"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-suggestions-block\"]:visible [data-testid=\"benefit-suggestion-item\"][data-benefit-uuid=\"00000000-0000-4000-8000-000011818011\"] [data-testid=\"benefit-suggestion-missing\"]"
+          },
+          "value": "renda da família"
+        }
+      ]
+    },
+    {
+      "name": "empty_state",
+      "title": "Família Vazia: nenhum benefício a sugerir com os dados de hoje (CA03)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011818006?tab=beneficios"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-suggestions-block\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "sugestão carregada (abas montadas sob v-show)"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-suggestions-empty\"]:visible"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-suggestions-empty\"]:visible"
+          },
+          "value": "Nenhum benefício a sugerir com os dados de hoje."
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-suggestions-block\"]:visible [data-testid=\"benefit-suggestion-item\"]"
+          },
+          "value": 0
+        }
+      ]
+    },
+    {
+      "name": "forbidden",
+      "title": "Técnico do CRAS na família Costa não vê o Auxílio sensível E2E 11818, sem sinal de item oculto (CA09)",
+      "as_user": "tecnico_cras",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_OPERADOR_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_OPERADOR_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011818004?tab=beneficios"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-suggestions-block\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "sugestão carregada (abas montadas sob v-show)"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-suggestions-block\"]:visible"
+          }
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-suggestions-block\"]:visible [data-testid=\"benefit-suggestion-item\"][data-benefit-uuid=\"00000000-0000-4000-8000-000011818015\"]"
+          },
+          "value": 0,
+          "note": "o sensível nem chega na resposta"
+        }
+      ]
+    }
+  ]
+}

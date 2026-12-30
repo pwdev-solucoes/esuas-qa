@@ -1,0 +1,866 @@
+{
+  "schema_version": 1,
+  "id": "E2E-066",
+  "title": "Salário mínimo com vigências no Painel Global: menu Benefícios, registro com fim derivado, recusas da API, exclusão só do futuro e consulta do Operacional Global",
+  "description": "HU #11725, plano 02: o Administrador abre Benefícios › Salário mínimo, confere o cartão Vigente hoje e o histórico, registra 01/01/2027 R$ 1.600,00 (o vigente passa a terminar em 31/12/2026) e exclui o futuro ao fim; tenta data repetida (01/01/2025) e valor zero; vê Excluir indisponível no valor que já vigorou. O Operacional Global só consulta. Massa do E2EMinimumWage11725Seeder (plano 03; spec §9); nenhum dado pessoal.",
+  "feature_slug": "11725-salario-02-admin",
+  "ac_refs": [
+    "AC-001",
+    "AC-002",
+    "AC-003",
+    "AC-005",
+    "AC-006"
+  ],
+  "priority": "P1",
+  "tags": [
+    "admin",
+    "beneficios",
+    "salario-minimo"
+  ],
+  "preconditions": {
+    "base_url_env": "E2E_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "users": [
+      {
+        "role": "admin",
+        "credentials_env": {
+          "cpf": "E2E_ADMIN_CPF",
+          "password": "E2E_ADMIN_PASSWORD"
+        }
+      },
+      {
+        "role": "operador_global",
+        "credentials_env": {
+          "cpf": "E2E_ADMIN_OPERADOR_CPF",
+          "password": "E2E_ADMIN_OPERADOR_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "Massa do E2EMinimumWage11725Seeder (spec §9): 2019-01-01 R$ 998,00, 2024-01-01 R$ 1.412,00, 2025-01-01 R$ 1.518,00, 2027-06-01 R$ 1.650,00; sem 2027-01-01",
+      "Administrador com minimum-wages.* e Operacional Global só com index/show (permissions:sync + RoleSeeder)",
+      "O cenário exclui o 01/01/2027 que registrou; as recusas não gravam nada"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Administrador registra 01/01/2027 e o anterior termina na véspera; exclui o futuro (CA01, CA08)",
+      "as_user": "admin",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_ADMIN_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_ADMIN_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído: espera a URL autenticada",
+          "value": "/app"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades da plataforma, se estiver aberto"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir antes de fechá-lo"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades da plataforma, se estiver aberto"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "aside nav button:has-text(\"Salário mínimo\")"
+          },
+          "note": "menu BENEFÍCIOS › Salário mínimo (os grupos da barra lateral iniciam abertos)"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir antes de fechá-lo"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades da plataforma, se estiver aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "mw-row-2025-01-01"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "mw-new"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 800,
+          "note": "aguarda o Sheet abrir"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button#mw-starts-on"
+          },
+          "note": "abre o calendário do início da vigência"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[aria-label=\"Ano\"]"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "role",
+            "value": "option",
+            "name": "2027",
+            "exact": true
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[aria-label=\"Mês\"]"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "role",
+            "value": "option",
+            "name": "Janeiro",
+            "exact": true
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-reka-calendar-cell-trigger][data-value=\"2027-01-01\"]"
+          }
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#mw-amount"
+          },
+          "value": "1600,00"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "mw-form-save"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "resposta da API"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"mw-row-2027-01-01\"] [data-testid=\"mw-status-scheduled\"]"
+          },
+          "note": "CA01: o valor registrado aparece como Futuro"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"mw-row-2025-01-01\"] [data-testid=\"mw-ends-on\"]:has-text(\"31/12/2026\")"
+          },
+          "note": "CA01/RN01: o anterior passa a terminar na véspera do novo início"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"mw-row-2027-01-01\"] [data-testid=\"mw-actions-trigger\"]"
+          },
+          "note": "CA08: limpeza — o valor futuro registrado pelo cenário é excluído"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "mw-action-delete"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "mw-delete-confirm"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "resposta da API e recarga da lista"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "url",
+          "value": "/app/minimum-wages"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "mw-current-amount"
+          },
+          "note": "cartão Vigente hoje"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "mw-row-2027-01-01"
+          },
+          "value": 0,
+          "note": "CA08: o futuro foi excluído"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"mw-row-2025-01-01\"] [data-testid=\"mw-ends-on\"]"
+          },
+          "value": "31/05/2027",
+          "note": "RN01: sem o 01/01/2027, o vigente volta a terminar na véspera do próximo início da massa (01/06/2027)"
+        }
+      ]
+    },
+    {
+      "name": "validation_error",
+      "title": "Valor zero é recusado pela API com a mensagem no campo (CA05)",
+      "as_user": "admin",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_ADMIN_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_ADMIN_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído: espera a URL autenticada",
+          "value": "/app"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades da plataforma, se estiver aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/minimum-wages"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir antes de fechá-lo"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades da plataforma, se estiver aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "mw-row-2025-01-01"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "mw-new"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 800,
+          "note": "aguarda o Sheet abrir"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button#mw-starts-on"
+          },
+          "note": "abre o calendário do início da vigência"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[aria-label=\"Ano\"]"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "role",
+            "value": "option",
+            "name": "2025",
+            "exact": true
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[aria-label=\"Mês\"]"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "role",
+            "value": "option",
+            "name": "Janeiro",
+            "exact": true
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-reka-calendar-cell-trigger][data-value=\"2025-01-01\"]"
+          }
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#mw-amount"
+          },
+          "value": "1700,00"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "mw-form-save"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "resposta da API"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "mw-starts-on-error"
+          },
+          "note": "CA04"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button#mw-starts-on"
+          },
+          "note": "abre o calendário do início da vigência"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[aria-label=\"Ano\"]"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "role",
+            "value": "option",
+            "name": "2028",
+            "exact": true
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[aria-label=\"Mês\"]"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "role",
+            "value": "option",
+            "name": "Janeiro",
+            "exact": true
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-reka-calendar-cell-trigger][data-value=\"2028-01-01\"]"
+          }
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#mw-amount"
+          },
+          "value": "0"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "mw-form-save"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "resposta da API"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "mw-amount-server-error"
+          },
+          "value": "O valor precisa ser positivo.",
+          "note": "CA05: mensagem do servidor no campo"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "mw-starts-on-error"
+          },
+          "value": 0,
+          "note": "a data 01/01/2028 é aceita; só o valor é recusado"
+        }
+      ]
+    },
+    {
+      "name": "data_repetida",
+      "title": "Data de início repetida é recusada pela API com a mensagem no campo (CA04)",
+      "as_user": "admin",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_ADMIN_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_ADMIN_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído: espera a URL autenticada",
+          "value": "/app"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades da plataforma, se estiver aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/minimum-wages"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir antes de fechá-lo"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades da plataforma, se estiver aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "mw-row-2025-01-01"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "mw-new"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 800,
+          "note": "aguarda o Sheet abrir"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button#mw-starts-on"
+          },
+          "note": "abre o calendário do início da vigência"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[aria-label=\"Ano\"]"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "role",
+            "value": "option",
+            "name": "2025",
+            "exact": true
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[aria-label=\"Mês\"]"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "role",
+            "value": "option",
+            "name": "Janeiro",
+            "exact": true
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-reka-calendar-cell-trigger][data-value=\"2025-01-01\"]"
+          }
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#mw-amount"
+          },
+          "value": "1700,00"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "mw-form-save"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "resposta da API"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "mw-starts-on-error"
+          },
+          "value": "Já existe valor com essa data de início.",
+          "note": "CA04: mensagem do servidor no campo"
+        }
+      ]
+    },
+    {
+      "name": "excluir_indisponivel",
+      "title": "Valor que já vigorou mostra Excluir indisponível com a orientação (CA07)",
+      "as_user": "admin",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_ADMIN_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_ADMIN_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído: espera a URL autenticada",
+          "value": "/app"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades da plataforma, se estiver aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/minimum-wages"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir antes de fechá-lo"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades da plataforma, se estiver aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "mw-row-2025-01-01"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"mw-row-2025-01-01\"] [data-testid=\"mw-actions-trigger\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "mw-action-delete-unavailable"
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "mw-action-delete"
+          },
+          "value": 0,
+          "note": "CA07: valor que já vigorou não tem Excluir habilitado"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "text",
+            "value": "Este valor já vigorou. Corrija o valor em vez de excluí-lo."
+          }
+        }
+      ]
+    },
+    {
+      "name": "forbidden",
+      "title": "Operacional Global consulta sem Registrar valor e sem ações (CA09)",
+      "as_user": "operador_global",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_ADMIN_OPERADOR_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_ADMIN_OPERADOR_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído: espera a URL autenticada",
+          "value": "/app"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades da plataforma, se estiver aberto"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir antes de fechá-lo"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades da plataforma, se estiver aberto"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "aside nav button:has-text(\"Salário mínimo\")"
+          },
+          "note": "menu BENEFÍCIOS › Salário mínimo (os grupos da barra lateral iniciam abertos)"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir antes de fechá-lo"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades da plataforma, se estiver aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "mw-row-2025-01-01"
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "mw-current"
+          },
+          "note": "CA09: consulta o cartão"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "mw-new"
+          },
+          "value": 0,
+          "note": "CA09: sem Registrar valor"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "mw-actions-header"
+          },
+          "value": 0,
+          "note": "CA09: sem coluna de ações"
+        }
+      ]
+    }
+  ],
+  "not_applicable": {
+    "empty_state": "O salário mínimo é cadastro global sempre semeado; a lista vazia está coberta no Vitest (MinimumWagesTable.test.ts)."
+  }
+}

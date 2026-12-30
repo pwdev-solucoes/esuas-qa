@@ -1,0 +1,438 @@
+{
+  "schema_version": 1,
+  "id": "E2E-089",
+  "title": "Consulta do mapa para a fila de visitas: enviar com a unidade, Operador só com o mapa e botão desabilitado sem filtro",
+  "description": "HU #11869 (US-VIS-02, plano visitas-04-lote-roteiro-client): no Painel de Georreferenciamento, com os filtros aplicados, o técnico com geo-panel.search + home-visits.store envia a consulta para a fila escolhendo a unidade e vê \"X de Y famílias entraram; N fora do seu acesso; M já estavam na fila\" com o link \"Ver na fila\", que abre a fila do lote com critério, data e aviso no cabeçalho (CA01–CA03, CA06); o Operador só com o acesso ao mapa não vê o botão (CA04); sem filtro aplicado o botão fica desabilitado com a orientação (CA05). Roda com HOME_VISITS_ENABLED ligada. Nenhum dado pessoal real.",
+  "feature_slug": "visitas-04-lote-roteiro-client",
+  "ac_refs": [
+    "AC-001",
+    "AC-002",
+    "AC-004",
+    "AC-013"
+  ],
+  "priority": "P1",
+  "tags": [
+    "client",
+    "visitas",
+    "georreferenciamento",
+    "lote-do-mapa"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "users": [
+      {
+        "role": "tecnico_com_acesso",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_HOME_VISITS_CPF",
+          "password": "E2E_CLIENT_HOME_VISITS_PASSWORD"
+        }
+      },
+      {
+        "role": "operador_so_mapa",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_GEO_ONLY_CPF",
+          "password": "E2E_CLIENT_GEO_ONLY_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "API com HOME_VISITS_ENABLED=true (o /auth/me devolve features.home_visits = true)",
+      "Massa E2EHomeVisitsSeeder (plano 07 visitas-07-evidencias): famílias fictícias localizadas em extrema pobreza no município do tenant, fora da fila, e o município com geometria (painel pronto)",
+      "tecnico_com_acesso: Maria (E2EHomeVisitsSeeder, E2E_CLIENT_HOME_VISITS_*), Operador com family_viewer e geo_panel_viewer, assistente social lotada no \"E2E CRAS Visitas 11868\" (…11868090, localizado, 1ª opção) e no \"E2E CREAS Visitas 11868\" (…11868091, sem localização); credenciais só por variável de ambiente",
+      "operador_so_mapa: E2E_CLIENT_GEO_ONLY_* (E2EHomeVisitsSeeder), Operador só com geo_panel_viewer",
+      "Reaplicar o E2EHomeVisitsSeeder antes de cada rodada: o lote só traz as famílias ainda fora da fila (…11868001 e …11868012)"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Enviar a consulta aplicada para a fila e abrir a fila do lote (CA01–CA03, CA06)",
+      "as_user": "tecnico_com_acesso",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_HOME_VISITS_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_HOME_VISITS_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/georreferenciamento",
+          "note": "Painel de Georreferenciamento"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "geo-search-open"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-search-open"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-search-vuln-extreme_poverty"
+          },
+          "note": "critério: extrema pobreza"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-search-run"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "geo-search-results"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-search-apply"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "geo-active-filters"
+          },
+          "timeout_ms": 10000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "geo-send-to-visits"
+          },
+          "note": "botão habilitado com filtro aplicado"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "send-to-visit-queue-sheet"
+          },
+          "timeout_ms": 10000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "send-to-visit-queue-unit"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[role=\"option\"] >> nth=0"
+          },
+          "note": "primeira unidade de home-visits/options"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "send-to-visit-queue-submit"
+          },
+          "note": "POST /client/home-visit-batches só com filters + social_unit_uuid"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "send-to-visit-queue-result"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "send-to-visit-queue-link"
+          },
+          "note": "Ver na fila"
+        },
+        {
+          "action": "wait",
+          "value": "/app/visitas"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-batch-criteria"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "url",
+          "value": "batch="
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-batch-criteria"
+          },
+          "value": "Critério:"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-batch-notice"
+          },
+          "value": "A situação das famílias pode ter mudado depois desta data."
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "home-visit-queue-table"
+          },
+          "note": "itens do lote na fila"
+        }
+      ]
+    },
+    {
+      "name": "forbidden",
+      "title": "Operador só com o acesso ao mapa não vê o botão (CA04)",
+      "as_user": "operador_so_mapa",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_GEO_ONLY_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_GEO_ONLY_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/georreferenciamento",
+          "note": "Painel de Georreferenciamento"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "geo-panel-toolbar"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "geo-panel-toolbar"
+          }
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "geo-send-to-visits"
+          },
+          "value": 0,
+          "note": "sem home-visits.store o botão não existe"
+        }
+      ]
+    },
+    {
+      "name": "validation_error",
+      "title": "Sem filtro aplicado o botão fica desabilitado com a orientação (CA05)",
+      "as_user": "tecnico_com_acesso",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_HOME_VISITS_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_HOME_VISITS_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/georreferenciamento",
+          "note": "Painel de Georreferenciamento"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "geo-send-to-visits"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "disabled",
+          "target": {
+            "by": "testid",
+            "value": "geo-send-to-visits"
+          }
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"geo-send-to-visits-wrap\"][title=\"Aplique ao menos um filtro antes de enviar para a fila de visitas.\"]"
+          },
+          "note": "tooltip com a orientação (D04)"
+        }
+      ]
+    }
+  ],
+  "not_applicable": {
+    "empty_state": "O lote vazio (batch_empty) depende da massa compartilhada; coberto pelo Vitest do SendToHomeVisitQueueSheet (AC-003)."
+  }
+}

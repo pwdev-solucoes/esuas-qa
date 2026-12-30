@@ -1,0 +1,442 @@
+{
+  "schema_version": 1,
+  "id": "E2E-098",
+  "title": "Padrão de listagem do client (01d): paginação fora do card e ações no ⋮ nas abas de detalhe",
+  "description": "Plano padrao-listagens-client-01d-paginacao-abas. Confere que o Pagination fica em card próprio abaixo do card da lista nas abas do prontuário (Encaminhamentos, Atendimentos, Anotações) e da unidade (Capacitação, Histórico), e que as ações por linha do prontuário ficam no menu ⋮ (coluna estreita). Sem variáveis próprias: família e unidade vêm de uuids fixos da massa E2E (família da HU 11552, com encaminhamento aguardando retorno, do E2EAttendanceReferralAdjustmentsSeeder; unidade Centro do E2EConfidentialitySeeder), em data.family_uuid / data.unit_uuid. Nenhuma variante grava dados nem exibe dado pessoal.",
+  "feature_slug": "padrao-listagens-client-01d-paginacao-abas",
+  "ac_refs": [
+    "AC-001",
+    "AC-002",
+    "AC-003",
+    "AC-004",
+    "AC-005"
+  ],
+  "priority": "P2",
+  "tags": [
+    "client",
+    "padrao-listagem",
+    "paginacao",
+    "prontuario"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "users": [
+      {
+        "role": "master",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_MASTER_CPF",
+          "password": "E2E_CLIENT_MASTER_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "E2ESeeder aplicado (família 00000000-0000-4000-8000-000011552001 com encaminhamento; unidade Centro 00000000-0000-4000-8000-0000000e0001 com histórico de alterações)",
+      "Nenhuma variante grava dados",
+      "No máximo 6 logins do mesmo usuário por minuto (throttle 6,1)"
+    ]
+  },
+  "data": {
+    "family_uuid": "00000000-0000-4000-8000-000011552001",
+    "unit_uuid": "00000000-0000-4000-8000-0000000e0001"
+  },
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Prontuário → Encaminhamentos: paginação fora do card e ações no ⋮",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=encaminhamentos"
+        },
+        {
+          "action": "wait",
+          "value": "/app/cadastros/familias/",
+          "note": "detalhe aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "referral-history"
+          },
+          "timeout_ms": 15000,
+          "note": "aba carregada"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "section.rounded-xl nav[aria-label*='agin'], section.rounded-xl [data-testid='pagination']"
+          },
+          "value": 0,
+          "note": "Pagination nunca dentro do card da lista"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "table thead th.w-10"
+          },
+          "value": 1,
+          "note": "coluna AÇÕES estreita do padrão"
+        }
+      ]
+    },
+    {
+      "name": "prontuario_atendimentos",
+      "title": "Prontuário → Atendimentos: paginação fora do card",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=atendimentos"
+        },
+        {
+          "action": "wait",
+          "value": "/app/cadastros/familias/",
+          "note": "detalhe aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "attendance-history"
+          },
+          "timeout_ms": 15000,
+          "note": "aba carregada"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "section.rounded-xl nav[aria-label*='agin'], section.rounded-xl [data-testid='pagination']"
+          },
+          "value": 0,
+          "note": "Pagination nunca dentro do card da lista"
+        }
+      ]
+    },
+    {
+      "name": "prontuario_anotacoes",
+      "title": "Prontuário → Anotações: paginação fora do card",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/${data.family_uuid}?tab=anotacoes"
+        },
+        {
+          "action": "wait",
+          "value": "/app/cadastros/familias/",
+          "note": "detalhe aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "family-notes-block"
+          },
+          "timeout_ms": 15000,
+          "note": "aba carregada"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "section.rounded-xl nav[aria-label*='agin'], section.rounded-xl [data-testid='pagination']"
+          },
+          "value": 0,
+          "note": "Pagination nunca dentro do card da lista"
+        }
+      ]
+    },
+    {
+      "name": "unidade_capacitacao",
+      "title": "Unidade → Capacitação: Pagination fora do card",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/unidades/${data.unit_uuid}?tab=capacitation"
+        },
+        {
+          "action": "wait",
+          "value": "/app/unidades/",
+          "note": "detalhe aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "role",
+            "value": "heading",
+            "name": "Capacitação e divulgação",
+            "exact": true
+          },
+          "timeout_ms": 15000,
+          "note": "aba carregada"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "section.rounded-xl nav[aria-label*='agin'], section.rounded-xl [data-testid='pagination']"
+          },
+          "value": 0,
+          "note": "Pagination nunca dentro do card da lista"
+        }
+      ]
+    },
+    {
+      "name": "unidade_historico",
+      "title": "Unidade → Histórico: Pagination fora do card",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/unidades/${data.unit_uuid}?tab=history"
+        },
+        {
+          "action": "wait",
+          "value": "/app/unidades/",
+          "note": "detalhe aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "role",
+            "value": "navigation",
+            "name": "Paginação",
+            "exact": true
+          },
+          "timeout_ms": 15000,
+          "note": "aba carregada"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "css",
+            "value": "section.rounded-xl nav[aria-label*='agin'], section.rounded-xl [data-testid='pagination']"
+          },
+          "value": 0,
+          "note": "Pagination nunca dentro do card da lista"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "role",
+            "value": "navigation",
+            "name": "Paginação",
+            "exact": true
+          },
+          "note": "Pagination padrão visível (card próprio, nav \"Paginação\")"
+        }
+      ]
+    }
+  ]
+}

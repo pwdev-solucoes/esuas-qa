@@ -10,6 +10,15 @@ import { loginAsTenantUser, TENANT_UUID } from '../../fixtures/tenant-auth';
  * de benefício eventual (`family_eventual_benefits`). Com esta fase o
  * leiaute 15.6 FECHA — `eventual_benefits` sai de `unavailable_counters`.
  *
+ * HU #11731 — MUDANÇA DE PROPÓSITO: a fonte dos quatro contadores passou a ser
+ * as CONCESSÕES e RENOVAÇÕES de benefício municipal (`family_benefit_requests`
+ * concedidas + `family_benefit_renewals`), cada uma no mês em que foi
+ * registrada; `family_eventual_benefits` virou histórico só de leitura. A tela
+ * declara a natureza nova ("concessões e renovações") — é o que o CA03 abaixo
+ * passa a exigir. A contagem exata por mês (concessão e renovação de R1 em
+ * `other_benefits` da "E2E CRAS Benefícios 11731") é provada pelo CA12 de
+ * `concessao-beneficio-municipal-11731.spec.ts`.
+ *
  * ⚠️ SESSÃO: a apuração é gated pela permissão RESTRITA
  * `attendance-reports.view` (`api/routes/api/client.php`), que o Operacional
  * do `chromium-tenant` (herdado via `.auth/tenant.json`) NÃO tem — só o
@@ -118,7 +127,7 @@ let page: Page;
 /** Próxima leitura da apuração — encadeie ANTES da navegação que a dispara. */
 function waitForAttendanceReport(p: Page) {
   return p.waitForResponse(
-    (res) => res.url().includes('/attendance-reports') && res.request().method() === 'GET',
+    (res) => res.url().includes('/api/client/attendance-reports') && res.request().method() === 'GET',
     { timeout: 15_000 },
   );
 }
@@ -128,6 +137,12 @@ function waitForAttendanceReport(p: Page) {
  * da PRIMEIRA leitura, para as asserções que precisam do dado bruto (CA09).
  */
 async function openApuracao(p: Page): Promise<AttendanceReportBody> {
+  // harness: o GET volta 304 pelo cache ETag do navegador (sem corpo); força resposta 200
+  // sem validadores condicionais. `page.route` também desliga o cache HTTP da página.
+  await p.route('**/api/client/attendance-reports**', async (route) => {
+    const { 'if-none-match': _etag, 'if-modified-since': _since, ...headers } = route.request().headers();
+    await route.continue({ headers: { ...headers, 'cache-control': 'no-cache', pragma: 'no-cache' } });
+  });
   const responsePromise = waitForAttendanceReport(p);
   await p.goto('/app/prestacao-contas/apuracao-atendimentos');
   await dismissPlatformUpdates(p);
@@ -220,13 +235,14 @@ test.describe('US-BENEF-03 — contadores de benefício eventual na apuração (
     // Natureza 1 — os QUATRO de benefício eventual somam CONCESSÕES.
     const eventualBenefitNature = page.getByTestId(`eventual-benefit-nature-${UNIT_CENTRO}`);
     await expect(eventualBenefitNature).toBeVisible();
-    await expect(eventualBenefitNature).toContainText(/concess/i);
+    // HU #11731: a natureza agora é "concessões e renovações" de benefício municipal.
+    await expect(eventualBenefitNature).toContainText(/concessões e renovações/i);
 
     const groupDescription = page
       .getByTestId(`eventual-benefit-group-${UNIT_CENTRO}`)
       .locator('p')
       .first();
-    await expect(groupDescription).toContainText(/concess/i);
+    await expect(groupDescription).toContainText(/concess[õo]es e renova[çc][õo]es de benef[ií]cio municipal/i);
     // A própria tela avisa para NÃO somar com as outras duas naturezas — é o
     // que impede a leitura errada que este CA existe para evitar.
     await expect(groupDescription).toContainText(/cad[uú]nico/i);

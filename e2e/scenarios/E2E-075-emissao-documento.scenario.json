@@ -1,0 +1,465 @@
+{
+  "schema_version": 1,
+  "id": "E2E-075",
+  "title": "Emissão de documento na seção Documentos do prontuário: emitir com órgão emissor e validade, integrante obrigatório e documento vencido com nova emissão",
+  "description": "HU #11734: o Master abre a seção Documentos do prontuário da família …11734001, registra a emissão da solicitação D1 da Carteira da Pessoa Idosa E2E 11734 (Emitido, órgão emissor da competência e Válido até — CA01); tenta solicitar sem integrante e o campo diz que é obrigatório (CA02); vê D3 Vencido e abre Solicitar nova emissão (CA04). Massa do E2EDocumentIssuances11734Seeder (reaplicar antes de cada rodada); dados fictícios, nenhum dado pessoal.",
+  "feature_slug": "11734-documento-04-evidencias",
+  "ac_refs": [
+    "AC-002"
+  ],
+  "priority": "P1",
+  "tags": [
+    "client",
+    "documentos",
+    "emissao-documento"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "users": [
+      {
+        "role": "master",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_MASTER_CPF",
+          "password": "E2E_CLIENT_MASTER_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "Massa do E2EDocumentIssuances11734Seeder: família …11734001 em E2E CRAS Documentos 11734 (…11734090) com D1 (…101) e D2 (…102) Solicitados, D3 (…103) Emitido e vencido ontem, D4/D5 emitidos no 1º dia do mês, D6 Não emitido e D7 Cancelado",
+      "Master do tenant E2E com acesso à unidade E2E CRAS Documentos 11734",
+      "happy_path altera a massa (D1 passa a Emitido); reaplicar o seeder antes da spec manual"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Registrar a emissão de D1: Emitido, órgão emissor da competência e Válido até (CA01)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011734001?tab=documentos"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-register-action\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "abas do prontuário montadas"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-issue-00000000-0000-4000-8000-000011734101\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issue-sheet\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "detalhe carregado: data de hoje e validade calculada pré-preenchidas"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issue-number\"]:visible"
+          },
+          "value": "E2E-11734-201"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issue-confirm\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "emissão gravada e lista recarregada"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-status-00000000-0000-4000-8000-000011734101\"]:visible"
+          },
+          "value": "Emitido"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-agency-00000000-0000-4000-8000-000011734101\"]:visible"
+          },
+          "value": "Secretaria de Assistência Social (E2E)"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-valid-until-00000000-0000-4000-8000-000011734101\"]:visible"
+          }
+        }
+      ]
+    },
+    {
+      "name": "validation",
+      "title": "Solicitar sem integrante: não salva e o campo Integrante diz que é obrigatório (CA02)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011734001?tab=documentos"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-register-action\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "abas do prontuário montadas"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-register-action\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-form-sheet\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "opções da data de hoje carregadas"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-form-unit\"]:visible"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[role=\"option\"]:has-text(\"E2E CRAS Documentos 11734\")"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "opções da unidade"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-form-document\"]:visible"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[role=\"option\"]:has-text(\"Carteira da Pessoa Idosa E2E 11734\")"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-form-summary\"]:visible"
+          },
+          "note": "resumo da competência: órgão emissor e validade"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-form-submit\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-form-member-error\"]:visible"
+          },
+          "note": "integrante obrigatório no campo"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-form-member-error\"]:visible"
+          },
+          "value": "Informe o integrante da família."
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-form-sheet\"]:visible"
+          }
+        }
+      ]
+    },
+    {
+      "name": "edge_case",
+      "title": "Documento vencido: D3 aparece Vencido e oferece Solicitar nova emissão (CA04)",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011734001?tab=documentos"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-register-action\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 700,
+          "note": "abas do prontuário montadas"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-expired-00000000-0000-4000-8000-000011734103\"]:visible"
+          },
+          "note": "D3 venceu ontem"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-request-again-00000000-0000-4000-8000-000011734103\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-form-sheet\"]:visible"
+          }
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1500,
+          "note": "opções da data de hoje carregadas; documento e integrante pré-preenchidos"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-expired-00000000-0000-4000-8000-000011734103\"]:visible"
+          },
+          "value": "Vencido"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-form-sheet\"]:visible"
+          }
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"document-issuance-status-00000000-0000-4000-8000-000011734103\"]:visible"
+          },
+          "value": "Emitido"
+        }
+      ]
+    }
+  ]
+}

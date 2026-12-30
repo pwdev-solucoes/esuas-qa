@@ -1,0 +1,426 @@
+{
+  "schema_version": 1,
+  "id": "E2E-086",
+  "title": "Parecer social no desfecho do benefício: só a assistente social concede, e o parecer é obrigatório",
+  "description": "HU #11874 (US-GB-18, plano 11874-parecer-02-client): a assistente social concede a solicitação em análise com o parecer social, que aparece no card (CA04, CA10); sem parecer, a concessão não é enviada e o erro aparece no campo (CA06); o psicólogo não vê \"Conceder\" nem \"Não conceder\" e lê o aviso fixo (CA08). Nenhum dado pessoal real.",
+  "feature_slug": "11874-parecer-02-client",
+  "ac_refs": [
+    "AC-003",
+    "AC-005",
+    "AC-006",
+    "AC-007",
+    "AC-008"
+  ],
+  "priority": "P1",
+  "tags": [
+    "client",
+    "familias",
+    "beneficios",
+    "parecer-social"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "users": [
+      {
+        "role": "assistente_social",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_SOCIAL_WORKER_CPF",
+          "password": "E2E_CLIENT_SOCIAL_WORKER_PASSWORD"
+        }
+      },
+      {
+        "role": "psicologo",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_PSYCHOLOGIST_CPF",
+          "password": "E2E_CLIENT_PSYCHOLOGIST_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "Massa E2EBenefitRequirement11877Seeder (criada no plano 07 hugb-bloco2-evidencias) no tenant E2E",
+      "Família Silva 00000000-0000-4000-8000-000011877001 referenciada no CRAS Centro",
+      "Solicitação 00000000-0000-4000-8000-000011877101: \"Auxílio-moradia\" em análise, aberta por Carla (não é alterada por este cenário)",
+      "Solicitação 00000000-0000-4000-8000-000011877108: \"Auxílio-moradia\" (valor informado) em análise, reservada ao happy_path deste cenário; a re-execução do seeder a devolve a \"Em análise\"",
+      "assistente_social = Ana (CBO 2516-05) e psicologo = Bruno (CBO 2515-05), ambos com lotação vigente no CRAS Centro; credenciais só por variável de ambiente",
+      "Os UUIDs acima são os que o plano 07 deve gravar; se a massa divergir, ajustar só este cenário e re-exportar"
+    ]
+  },
+  "data": {
+    "opinion": "Família em vulnerabilidade temporária por perda de renda; concessão recomendada por seis meses.",
+    "amount": "350"
+  },
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Assistente social concede com o parecer social (CA04, CA10)",
+      "as_user": "assistente_social",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_SOCIAL_WORKER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_SOCIAL_WORKER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011877001?tab=beneficios",
+          "note": "família Silva da massa do plano 07"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-00000000-0000-4000-8000-000011877108\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-action-grant-00000000-0000-4000-8000-000011877108"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-grant-opinion"
+          },
+          "timeout_ms": 10000
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "benefit-grant-amount"
+          },
+          "value": "${data.amount}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "benefit-grant-opinion"
+          },
+          "value": "${data.opinion}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "benefit-grant-submit"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-opinion-text-00000000-0000-4000-8000-000011877108"
+          },
+          "timeout_ms": 15000,
+          "note": "a seção recarrega após a concessão"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-status-00000000-0000-4000-8000-000011877108"
+          },
+          "value": "Concedida",
+          "note": "CA04"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-opinion-text-00000000-0000-4000-8000-000011877108"
+          },
+          "value": "${data.opinion}",
+          "note": "CA04: o parecer aparece na solicitação"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-signature-granted-00000000-0000-4000-8000-000011877108"
+          },
+          "value": "Concessão registrada por",
+          "note": "CA10: desfecho em nome da assistente social"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-outcome-block-00000000-0000-4000-8000-000011877108"
+          },
+          "value": 0
+        }
+      ]
+    },
+    {
+      "name": "validation_error",
+      "title": "Sem parecer, a concessão não é enviada e o erro aparece no campo (CA06)",
+      "as_user": "assistente_social",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_SOCIAL_WORKER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_SOCIAL_WORKER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011877001?tab=beneficios",
+          "note": "família Silva da massa do plano 07"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-00000000-0000-4000-8000-000011877101\"]:visible"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-action-grant-00000000-0000-4000-8000-000011877101"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-grant-opinion"
+          },
+          "timeout_ms": 10000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "benefit-grant-submit"
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-grant-opinion-error"
+          },
+          "value": "O parecer social é obrigatório.",
+          "note": "CA06"
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-grant-opinion-counter"
+          },
+          "value": "0/4000",
+          "note": "contador de 4000 caracteres"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "benefit-grant-sheet"
+          },
+          "note": "o sheet continua aberto: nada foi enviado"
+        }
+      ]
+    },
+    {
+      "name": "forbidden",
+      "title": "Psicólogo não vê as ações de desfecho e lê o aviso fixo (CA08)",
+      "as_user": "psicologo",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_PSYCHOLOGIST_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_PSYCHOLOGIST_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias/00000000-0000-4000-8000-000011877001?tab=beneficios",
+          "note": "família Silva da massa do plano 07"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-request-00000000-0000-4000-8000-000011877101\"]:visible"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-action-grant-00000000-0000-4000-8000-000011877101"
+          },
+          "value": 0,
+          "note": "CA08: sem \"Conceder\""
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-action-deny-00000000-0000-4000-8000-000011877101"
+          },
+          "value": 0,
+          "note": "CA08: sem \"Não conceder\""
+        },
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-request-outcome-block-00000000-0000-4000-8000-000011877101"
+          },
+          "value": "O desfecho do benefício é atribuição do assistente social.",
+          "note": "CA08: aviso fixo"
+        }
+      ]
+    }
+  ]
+}

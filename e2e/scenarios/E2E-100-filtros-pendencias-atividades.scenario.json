@@ -1,0 +1,799 @@
+{
+  "schema_version": 1,
+  "id": "E2E-100",
+  "title": "Filtros das pendências (famílias, encaminhamentos) e das atividades coletivas",
+  "description": "Plano filtros-pendencias-atividades-client. Em cada uma das quatro listagens aplica um filtro rápido (chip aparece e some ao desmarcar) e uma busca sem resultado (chip da busca). Em Atividades coletivas confere o vazio filtrado (collective-activities-empty-filtered) e que Limpar filtros restaura. Só leitura; não depende de dados da massa.",
+  "feature_slug": "filtros-pendencias-atividades-client",
+  "ac_refs": [
+    "AC-001",
+    "AC-002",
+    "AC-003",
+    "AC-004",
+    "AC-005",
+    "AC-006",
+    "AC-007",
+    "AC-008",
+    "AC-009",
+    "AC-010",
+    "AC-012"
+  ],
+  "priority": "P2",
+  "tags": [
+    "client",
+    "filtros",
+    "pendencias",
+    "atividades-coletivas"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "users": [
+      {
+        "role": "master",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_MASTER_CPF",
+          "password": "E2E_CLIENT_MASTER_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "E2ESeeder aplicado",
+      "Nenhuma variante grava dados",
+      "No máximo 6 logins do mesmo usuário por minuto (throttle 6,1)"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Famílias sem unidade: filtro rápido e busca",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias-sem-unidade"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "families-without-unit-filters"
+          },
+          "timeout_ms": 15000,
+          "note": "filtros da listagem"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "families-without-unit-filters-toggle"
+          },
+          "note": "abre o painel Filtros (onde ficam os filtros rápidos)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "families-without-unit-quick-cadunico"
+          },
+          "note": "aplica o filtro rápido"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-quick"
+          },
+          "timeout_ms": 15000,
+          "note": "chip do filtro rápido"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "families-without-unit-quick-cadunico"
+          },
+          "note": "desmarca o filtro rápido"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1000,
+          "note": "aguarda a lista reagir"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "families-without-unit-search"
+          },
+          "value": "Zzz Inexistente Etoe",
+          "note": "busca sem resultado"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-search"
+          },
+          "timeout_ms": 15000,
+          "note": "chip da busca"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-quick"
+          },
+          "value": 0,
+          "note": "o filtro rápido foi desmarcado"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-search"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sem_especificidade",
+      "title": "Sem especificidade: filtro rápido e busca",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/familias-especificidade-pendente"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "pending-specificity-filters"
+          },
+          "timeout_ms": 15000,
+          "note": "filtros da listagem"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "pending-specificity-filters-toggle"
+          },
+          "note": "abre o painel Filtros (onde ficam os filtros rápidos)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "pending-specificity-quick-nao_informada"
+          },
+          "note": "aplica o filtro rápido"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-quick"
+          },
+          "timeout_ms": 15000,
+          "note": "chip do filtro rápido"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "pending-specificity-quick-nao_informada"
+          },
+          "note": "desmarca o filtro rápido"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1000,
+          "note": "aguarda a lista reagir"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "pending-specificity-search"
+          },
+          "value": "Zzz Inexistente Etoe",
+          "note": "busca sem resultado"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-search"
+          },
+          "timeout_ms": 15000,
+          "note": "chip da busca"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-quick"
+          },
+          "value": 0,
+          "note": "o filtro rápido foi desmarcado"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-search"
+          }
+        }
+      ]
+    },
+    {
+      "name": "encaminhamentos_enviados",
+      "title": "Encaminhamentos pendentes (enviados): filtro rápido e busca",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/encaminhamentos-pendentes"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "pending-referrals-filters"
+          },
+          "timeout_ms": 15000,
+          "note": "filtros da listagem"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "pending-referrals-filters-toggle"
+          },
+          "note": "abre o painel Filtros (onde ficam os filtros rápidos)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "pending-referrals-quick-older_30"
+          },
+          "note": "aplica o filtro rápido"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-quick"
+          },
+          "timeout_ms": 15000,
+          "note": "chip do filtro rápido"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "pending-referrals-quick-older_30"
+          },
+          "note": "desmarca o filtro rápido"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1000,
+          "note": "aguarda a lista reagir"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "pending-referrals-search"
+          },
+          "value": "Zzz Inexistente Etoe",
+          "note": "busca sem resultado"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-search"
+          },
+          "timeout_ms": 15000,
+          "note": "chip da busca"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-quick"
+          },
+          "value": 0,
+          "note": "o filtro rápido foi desmarcado"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-search"
+          }
+        }
+      ]
+    },
+    {
+      "name": "encaminhamentos_recebidos",
+      "title": "Encaminhamentos pendentes (recebidos): filtro rápido e busca",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/encaminhamentos-pendentes"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "pending-referrals-filters"
+          },
+          "timeout_ms": 15000,
+          "note": "filtros da listagem"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "pending-referrals-tab-received"
+          },
+          "note": "aba Recebidos"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1000,
+          "note": "aguarda a aba"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "pending-referrals-filters-toggle"
+          },
+          "note": "abre o painel Filtros (onde ficam os filtros rápidos)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "pending-referrals-quick-older_30"
+          },
+          "note": "aplica o filtro rápido"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-quick"
+          },
+          "timeout_ms": 15000,
+          "note": "chip do filtro rápido"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "pending-referrals-quick-older_30"
+          },
+          "note": "desmarca o filtro rápido"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1000,
+          "note": "aguarda a lista reagir"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "pending-referrals-search"
+          },
+          "value": "Zzz Inexistente Etoe",
+          "note": "busca sem resultado"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-search"
+          },
+          "timeout_ms": 15000,
+          "note": "chip da busca"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-quick"
+          },
+          "value": 0,
+          "note": "o filtro rápido foi desmarcado"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-search"
+          }
+        }
+      ]
+    },
+    {
+      "name": "atividades_coletivas",
+      "title": "Atividades coletivas: filtro rápido, busca sem resultado e Limpar filtros",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/atividades-coletivas"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "collective-activities-filters"
+          },
+          "timeout_ms": 15000,
+          "note": "filtros da listagem"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "collective-activities-filters-toggle"
+          },
+          "note": "abre o painel Filtros (onde ficam os filtros rápidos)"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "collective-activities-quick-this-month"
+          },
+          "note": "aplica o filtro rápido"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-quick"
+          },
+          "timeout_ms": 15000,
+          "note": "chip do filtro rápido"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "collective-activities-quick-this-month"
+          },
+          "note": "desmarca o filtro rápido"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1000,
+          "note": "aguarda a lista reagir"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "collective-activities-search"
+          },
+          "value": "Zzz Inexistente Etoe",
+          "note": "busca sem resultado"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-search"
+          },
+          "timeout_ms": 15000,
+          "note": "chip da busca"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "collective-activities-empty-filtered"
+          },
+          "timeout_ms": 15000,
+          "note": "vazio filtrado distinto do vazio de dados"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "collective-activities-filters-clear"
+          },
+          "note": "Limpar filtros"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 1000,
+          "note": "aguarda a lista restaurar"
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-search"
+          },
+          "value": 0,
+          "note": "Limpar filtros removeu a busca"
+        },
+        {
+          "expect": "count",
+          "target": {
+            "by": "testid",
+            "value": "collective-activities-empty-filtered"
+          },
+          "value": 0,
+          "note": "vazio filtrado sumiu"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,658 @@
+{
+  "schema_version": 1,
+  "id": "E2E-094",
+  "title": "Padrão de listagem do client (02): catálogo de benefícios, modelos do RAT, remessas SIAP, auditoria, atividades coletivas e histórico de versões",
+  "description": "Plano padrao-listagens-client-02-beneficios-configuracoes (só visual). Confere o cabeçalho PageHeader, o ListFilterBar (painel Filtros, chips, Limpar), o estado vazio filtrado dentro do card e o seletor Lista/Cards nas seis telas. Massa do E2ESeeder; dados fictícios, nenhum dado pessoal; nenhuma variante grava dados.",
+  "feature_slug": "padrao-listagens-client-02-beneficios-configuracoes",
+  "ac_refs": [
+    "AC-001",
+    "AC-002",
+    "AC-003",
+    "AC-004",
+    "AC-005",
+    "AC-006"
+  ],
+  "priority": "P2",
+  "tags": [
+    "client",
+    "padrao-listagem",
+    "beneficios",
+    "auditoria",
+    "siap"
+  ],
+  "preconditions": {
+    "base_url_env": "CLIENT_BASE_URL",
+    "start_path": "/auth/login",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "users": [
+      {
+        "role": "master",
+        "credentials_env": {
+          "cpf": "E2E_CLIENT_MASTER_CPF",
+          "password": "E2E_CLIENT_MASTER_PASSWORD"
+        }
+      }
+    ],
+    "state": [
+      "E2ESeeder aplicado (catálogo com benefícios nacionais e do município, modelos do RAT, auditoria com registros, atividades coletivas)",
+      "Nenhuma variante grava dados",
+      "No máximo 6 logins do mesmo usuário por minuto (throttle 6,1)"
+    ]
+  },
+  "data": {},
+  "variants": [
+    {
+      "name": "happy_path",
+      "title": "Master percorre as seis telas no padrão: PageHeader, painel Filtros, tabela e linha do tempo",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/beneficios"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-catalog-row\"]:first-child"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "benefit-catalog-filters-toggle"
+          },
+          "note": "abre o painel Filtros"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-catalog-filter-status"
+          },
+          "timeout_ms": 5000
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-catalog-filter-nature"
+          },
+          "timeout_ms": 5000
+        },
+        {
+          "action": "goto",
+          "value": "/app/configuracoes/modelos-relatorio-atividades"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "art-list"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "goto",
+          "value": "/app/prestacao-contas/remessas-siap"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "siap-header-period"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "goto",
+          "value": "/app/auditoria"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "tenant-audit-table"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "tenant-audit-filters-toggle"
+          },
+          "note": "filtros da auditoria ficam no painel recolhido"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-panel"
+          },
+          "timeout_ms": 5000
+        },
+        {
+          "action": "goto",
+          "value": "/app/atividades-coletivas"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "collective-activities-page"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "goto",
+          "value": "/app/historico-versoes"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "history-page"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "page-header-icon"
+          },
+          "note": "caixa do ícone do PageHeader"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "history-list"
+          },
+          "note": "linha do tempo mantida"
+        },
+        {
+          "expect": "hidden",
+          "target": {
+            "by": "testid",
+            "value": "list-view-toggle"
+          },
+          "note": "histórico de versões fica sem Lista/Cards"
+        }
+      ]
+    },
+    {
+      "name": "filtered",
+      "title": "Catálogo: marcar \"Só sem competência vigente\" vira chip e Limpar filtros remove",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/beneficios"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-catalog-row\"]:first-child"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "benefit-catalog-filters-toggle"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "benefit-catalog-filter-without-current"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chip-without_current"
+          },
+          "timeout_ms": 10000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "benefit-catalog-filters-clear"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-catalog-row\"]:first-child"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "hidden",
+          "target": {
+            "by": "testid",
+            "value": "list-filter-chips"
+          },
+          "note": "sem filtro ativo, a linha de chips some"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "benefit-catalog-table"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty_state",
+      "title": "Catálogo: busca sem resultado mostra o vazio filtrado dentro do card",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/cadastros/beneficios"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"benefit-catalog-row\"]:first-child"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "testid",
+            "value": "benefit-catalog-search"
+          },
+          "value": "Zzz Inexistente E2E"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "benefit-catalog-empty"
+          },
+          "timeout_ms": 15000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "text",
+          "target": {
+            "by": "testid",
+            "value": "benefit-catalog-empty"
+          },
+          "value": "Nenhum benefício corresponde aos filtros."
+        },
+        {
+          "expect": "hidden",
+          "target": {
+            "by": "testid",
+            "value": "benefit-catalog-table"
+          },
+          "note": "vazio no lugar da tabela, dentro do card"
+        }
+      ]
+    },
+    {
+      "name": "cards_view",
+      "title": "Atividades coletivas e auditoria alternam para Cards",
+      "as_user": "master",
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#cpf"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_CPF}"
+        },
+        {
+          "action": "fill",
+          "target": {
+            "by": "css",
+            "value": "input#password"
+          },
+          "value": "${env:E2E_CLIENT_MASTER_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "css",
+            "value": "button[type=\"submit\"]"
+          }
+        },
+        {
+          "action": "wait",
+          "note": "login concluído",
+          "value": "/app"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "deixa o modal de novidades abrir"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "goto",
+          "value": "/app/atividades-coletivas"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "collective-activities-page"
+          },
+          "timeout_ms": 15000
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "list-view-toggle-cards"
+          },
+          "note": "alterna para Cards"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "list-card-grid"
+          },
+          "timeout_ms": 10000
+        },
+        {
+          "action": "goto",
+          "value": "/app/auditoria"
+        },
+        {
+          "action": "wait",
+          "timeout_ms": 2500,
+          "note": "modal de novidades"
+        },
+        {
+          "action": "press",
+          "key": "Escape",
+          "note": "fecha o modal de novidades, se aberto"
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "testid",
+            "value": "tenant-audit-table"
+          },
+          "timeout_ms": 15000,
+          "note": "a escolha é por tela: a auditoria começa em lista"
+        },
+        {
+          "action": "click",
+          "target": {
+            "by": "testid",
+            "value": "list-view-toggle-cards"
+          }
+        },
+        {
+          "action": "wait",
+          "target": {
+            "by": "css",
+            "value": "[data-testid=\"list-card\"]:first-child"
+          },
+          "timeout_ms": 10000
+        }
+      ],
+      "assertions": [
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "list-card-grid"
+          }
+        },
+        {
+          "expect": "hidden",
+          "target": {
+            "by": "testid",
+            "value": "tenant-audit-table"
+          },
+          "note": "em cards a tabela não é renderizada"
+        },
+        {
+          "expect": "visible",
+          "target": {
+            "by": "testid",
+            "value": "list-view-toggle-table"
+          }
+        }
+      ]
+    }
+  ]
+}
